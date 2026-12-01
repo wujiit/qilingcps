@@ -35,7 +35,7 @@
 
 ### 1. 技术栈全景
 - **服务端底层**: Node.js 20+ / Express / TypeScript / pg (原生连接池驱动，无重型 ORM 性能开销)
-- **底层数据库**: PostgreSQL 16+ (推荐 18 / 19，已实测 18，ACID 强事务保障、高效 JSONB 查询、并发锁支持)
+- **底层数据库**: PostgreSQL 16+ (推荐 18 / 19，ACID 强事务保障、高效 JSONB 查询、并发锁支持)
 - **管理中台 (Admin)**: Vue 3.4+ / Vite / Element Plus / 响应式中后台设计
 - **移动端 (H5 / 小程序)**: uni-app 跨端框架 / Vue 3 / Pinia / Canvas 海报生成
 - **运维与路由**: Nginx (反向代理、HTTP/2、Gzip、SSL、静态资源直出) + PM2 (多进程守护与热重启)
@@ -78,7 +78,7 @@
 | 软件名称 | 版本要求 | 作用说明 |
 |:---|:---|:---|
 | **Node.js** | `>= 20.0.0` (推荐 v20.x 或 v22.x LTS) | 服务端后端引擎与运行时 |
-| **PostgreSQL** | `>= 16.0` (推荐 18 / 19，已实测 18) | 核心业务数据库 |
+| **PostgreSQL** | `>= 16.0` (推荐 18 / 19) | 核心业务数据库 |
 | **Redis** | `>= 6.0` (可选，强烈推荐) | 商品流与热词缓存加速（未启用时自动降级本地内存缓存） |
 | **Nginx** | `>= 1.20` | Web 反向代理、SSL 终端、静态文件加速 |
 | **PM2** | 最新稳定版 (`npm i -g pm2`) | Node.js 进程守护、负载均衡与自启 |
@@ -500,9 +500,11 @@ New-Item -ItemType Directory -Path $stage | Out-Null
 Copy-Item package.json, package-lock.json, tsconfig.base.json, ecosystem.config.cjs, `
   docker-compose.yml, cloudbaserc.json, .env.example, .gitignore, README.md, LICENSE -Destination $stage
 
-# 2. 复制 5 大源码/脚本/文档目录并过滤依赖、构建产物及敏感文件
+# 2. 复制 5 大源码/脚本/文档目录并过滤依赖、构建产物及敏感文件（仅排除 server/assets，保留前端 assets）
 foreach ($dir in @("apps", "packages", "server", "deploy", "docs")) {
-  robocopy $dir "$stage\$dir" /E /XD node_modules dist unpackage assets .pgdata-* .git `
+  $xd = @("node_modules", "dist", "unpackage", ".pgdata-*", ".git")
+  if ($dir -eq "server") { $xd += "assets" }
+  robocopy $dir "$stage\$dir" /E /XD $xd `
     /XF *.log *.pem *.p12 *.pfx .env .env.* vite.config.js.timestamp-* .DS_Store Thumbs.db | Out-Null
 }
 

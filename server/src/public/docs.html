@@ -1659,7 +1659,9 @@ Copy-Item package.json, package-lock.json, tsconfig.base.json, ecosystem.config.
   docker-compose.yml, cloudbaserc.json, .env.example, .gitignore, README.md, LICENSE -Destination $stage
 
 foreach ($dir in @("apps", "packages", "server", "deploy", "docs")) {
-  robocopy $dir "$stage\$dir" /E /XD node_modules dist unpackage assets .pgdata-* .git `
+  $xd = @("node_modules", "dist", "unpackage", ".pgdata-*", ".git")
+  if ($dir -eq "server") { $xd += "assets" }
+  robocopy $dir "$stage\$dir" /E /XD $xd `
     /XF *.log *.pem *.p12 *.pfx .env .env.* vite.config.js.timestamp-* .DS_Store Thumbs.db | Out-Null
 }
 
