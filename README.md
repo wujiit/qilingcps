@@ -1,4 +1,4 @@
-# qilingcps (启灵CPS) · 多租户全域流量变现 SaaS（私有化独立运行版）
+             # qilingcps (启灵CPS) · 多租户全域流量变现 SaaS（私有化独立运行版）
 
 <p align="center">
   <img src="apps/portal/assets/logo.png" alt="启灵CPS Logo" width="120" height="120" onerror="this.style.display='none'"/>
@@ -569,4 +569,5 @@ Remove-Item $stage -Recurse -Force
 
 ## 📄 开源许可与声明
 
-启灵CPS 遵循商业友好许可协议发布。用户可在遵守中华人民共和国法律法规的前提下进行商业化运营与二次开发。严禁用于任何非法欺诈、传销或违反各平台开放政策的业务场景。
+启灵CPS 遵循商业友好许可协议发布。
+ 
