@@ -79,13 +79,22 @@ cacheRouter.post('/config', async (req: Request, res: Response, next: NextFuncti
       password = oldVal.password || '';
     }
 
+    const parsedPort = parseInt(String(body.port ?? 6379), 10);
+    const parsedDb = parseInt(String(body.db ?? 1), 10);
+    if (!Number.isFinite(parsedPort) || parsedPort < 1 || parsedPort > 65535) {
+      throw new HttpError(400, 'Redis 端口号必须在 1~65535 之间', 'INVALID_REDIS_PORT');
+    }
+    if (!Number.isFinite(parsedDb) || parsedDb < 0 || parsedDb > 15) {
+      throw new HttpError(400, 'Redis 数据库编号必须在 0~15 之间', 'INVALID_REDIS_DB');
+    }
+
     const newCfg: RedisConfig = {
       enabled: Boolean(body.enabled),
       host: String(body.host || '127.0.0.1').trim(),
-      port: parseInt(body.port || '6379', 10),
+      port: parsedPort,
       password,
-      db: parseInt(body.db ?? 1, 10),
-      keyPrefix: String(body.keyPrefix || 'ql_cps:').trim(),
+      db: parsedDb,
+      keyPrefix: String(body.keyPrefix || 'ql_cps:').trim() || 'ql_cps:',
       timeoutMs: 3000,
     };
 
@@ -98,15 +107,21 @@ cacheRouter.post('/config', async (req: Request, res: Response, next: NextFuncti
       [JSON.stringify(newCfg), admin.adminId]
     );
 
-    // 实时热重载生效
-    initRedisClient(newCfg);
+    // 实时热重载生效并等待首次握手结果
+    await initRedisClient(newCfg);
 
     // 获取最新状态返回
     const status = await getCacheStatus();
 
+    const message = !newCfg.enabled
+      ? 'Redis 缓存已停用（已自动切换为内置内存缓存）'
+      : status.connected
+        ? 'Redis 缓存配置已保存并成功连接'
+        : `配置已保存，但 Redis 连接失败（当前已降级为内存缓存）：${status.lastError || '请检查主机、端口与密码'}`;
+
     res.json({
       ok: true,
-      message: newCfg.enabled ? 'Redis 缓存配置已保存并成功启动' : 'Redis 缓存已停用（已自动切换为内置内存缓存）',
+      message,
       data: {
         config: {
           ...newCfg,
@@ -130,18 +145,21 @@ cacheRouter.post('/test', async (req: Request, res: Response, next: NextFunction
     const body = req.body || {};
 
     let password = body.password;
-    if (password === '••••••••') {
+    if (password === '••••••••' || (!password && body.useSavedPassword)) {
       const { rows } = await pool.query(
         `SELECT value FROM platform_config WHERE key = 'redis_config' AND site_id IS NULL LIMIT 1`
       );
       password = rows[0]?.value?.password || '';
     }
 
+    const parsedPort = parseInt(String(body.port ?? 6379), 10);
+    const parsedDb = parseInt(String(body.db ?? 1), 10);
+
     const testCfg: Partial<RedisConfig> = {
       host: String(body.host || '127.0.0.1').trim(),
-      port: parseInt(body.port || '6379', 10),
+      port: Number.isFinite(parsedPort) && parsedPort > 0 ? parsedPort : 6379,
       password,
-      db: parseInt(body.db ?? 1, 10),
+      db: Number.isFinite(parsedDb) && parsedDb >= 0 ? parsedDb : 1,
       timeoutMs: 3000,
     };
 

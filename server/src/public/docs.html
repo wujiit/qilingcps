@@ -3,49 +3,40 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>启灵CPS · 部署与开发文档</title>
+  <title>qilingcps (启灵CPS) · 官方文档与部署指南</title>
   <style>
     :root {
-      --primary: #e04600;
-      --primary-hover: #c23b00;
-      --primary-soft: #fff4ed;
-      --primary-border: #ffd8c2;
-
-      --bg: #ffffff;
-      --bg-subtle: #faf8f6;
-      --bg-muted: #f4f1ed;
-      --border: #e7e2dd;
-      --border-strong: #d6cfc7;
-
-      --text: #1a1410;
-      --text-secondary: #574f48;
-      --text-muted: #8c8279;
-
-      --success: #15803d;
-      --success-bg: #f0fdf4;
-      --success-border: #bbf7d0;
-      --warning: #b45309;
-      --warning-bg: #fffbeb;
-      --warning-border: #fde68a;
-      --info: #0369a1;
+      --bg: #fafafa;
+      --surface: #ffffff;
+      --surface-subtle: #f4f4f5;
+      --border: #e4e4e7;
+      --border-strong: #d4d4d8;
+      --ink: #09090b;
+      --ink-body: #27272a;
+      --ink-muted: #52525b;
+      --ink-subtle: #71717a;
+      --accent: #dc2626;
+      --accent-hover: #b91c1c;
+      --accent-tint: #fef2f2;
+      --accent-border: #fecaca;
+      --code-bg: #18181b;
+      --code-header: #27272a;
+      --code-ink: #f4f4f5;
       --info-bg: #f0f9ff;
       --info-border: #bae6fd;
-
-      --code-bg: #181615;
-      --code-header: #221f1d;
-      --code-border: #332e2b;
-      --code-text: #f5f2ef;
-
-      --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+      --info-ink: #0369a1;
+      --warn-bg: #fffbeb;
+      --warn-border: #fde68a;
+      --warn-ink: #b45309;
+      --ok-bg: #f0fdf4;
+      --ok-border: #bbf7d0;
+      --ok-ink: #15803d;
+      --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
       --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
-      --radius-sm: 6px;
-      --radius-md: 10px;
-      --radius-lg: 12px;
-      --shadow-sm: 0 1px 2px rgba(26, 20, 16, 0.05);
       --ease: cubic-bezier(0.16, 1, 0.3, 1);
     }
 
-    * {
+    *, *::before, *::after {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
@@ -53,52 +44,65 @@
 
     html {
       scroll-behavior: smooth;
+      color-scheme: light;
     }
 
     body {
       font-family: var(--font-sans);
       background-color: var(--bg);
-      color: var(--text);
+      color: var(--ink-body);
+      font-size: 15px;
       line-height: 1.7;
       -webkit-font-smoothing: antialiased;
-      font-size: 15px;
+      text-rendering: optimizeLegibility;
     }
 
     ::selection {
-      background: var(--primary-soft);
-      color: var(--primary-hover);
+      background: var(--accent);
+      color: #ffffff;
     }
 
     :focus-visible {
-      outline: 2px solid var(--primary);
+      outline: 2px solid var(--accent);
       outline-offset: 2px;
     }
 
-    /* 自定义滚动条 */
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: #d6cfc7; border-radius: 999px; }
-    ::-webkit-scrollbar-thumb:hover { background: #a89f96; }
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #d4d4d8;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #a1a1aa;
+    }
 
     /* 顶部导航栏 */
     header.topbar {
       position: sticky;
       top: 0;
-      z-index: 50;
+      z-index: 40;
+      height: 60px;
       background: rgba(255, 255, 255, 0.92);
       backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
-      height: 60px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       padding: 0 24px;
+      gap: 16px;
     }
 
-    .brand-group {
+    .topbar-left {
       display: flex;
       align-items: center;
       gap: 12px;
+      min-width: 0;
     }
 
     .menu-toggle {
@@ -107,46 +111,53 @@
       justify-content: center;
       width: 36px;
       height: 36px;
+      border-radius: 8px;
       border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      background: var(--bg);
-      color: var(--text);
+      background: var(--surface);
+      color: var(--ink);
       cursor: pointer;
     }
 
     .brand {
-      display: inline-flex;
+      display: flex;
       align-items: center;
       gap: 10px;
       text-decoration: none;
-      color: var(--text);
+      color: var(--ink);
+      white-space: nowrap;
     }
 
     .brand-mark {
       width: 28px;
       height: 28px;
       border-radius: 7px;
-      background: var(--primary);
-      color: #fff;
+      background: var(--accent);
+      color: #ffffff;
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      font-weight: 800;
+      font-size: 14px;
       flex-shrink: 0;
     }
 
     .brand-title {
-      font-size: 17px;
+      font-size: 16px;
       font-weight: 700;
       letter-spacing: -0.02em;
-      color: var(--text);
+      color: var(--ink);
     }
 
-    .brand-sub {
-      font-size: 12px;
-      font-weight: 500;
-      color: var(--text-muted);
-      padding-left: 10px;
-      border-left: 1px solid var(--border);
+    .brand-tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      padding: 2px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
     }
 
     .top-links {
@@ -156,92 +167,88 @@
     }
 
     .top-links a {
-      color: var(--text-secondary);
+      color: var(--ink-muted);
       text-decoration: none;
       font-size: 13.5px;
       font-weight: 500;
       padding: 6px 12px;
-      border-radius: var(--radius-sm);
-      transition: background-color 0.15s var(--ease), color 0.15s var(--ease);
+      border-radius: 7px;
       white-space: nowrap;
+      transition: color 0.15s var(--ease), background-color 0.15s var(--ease);
     }
 
     .top-links a:hover {
-      color: var(--text);
-      background: var(--bg-muted);
+      color: var(--ink);
+      background: var(--surface-subtle);
     }
 
     .top-links a.btn-install {
-      background: var(--primary);
-      color: #fff;
+      background: var(--accent);
+      color: #ffffff;
       font-weight: 600;
       margin-left: 6px;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
     }
 
     .top-links a.btn-install:hover {
-      background: var(--primary-hover);
-      color: #fff;
+      background: var(--accent-hover);
+      color: #ffffff;
     }
 
-    /* 主体双栏布局 */
-    .layout-container {
-      display: flex;
+    /* 主容器 */
+    .layout {
       max-width: 1400px;
       margin: 0 auto;
+      display: flex;
       min-height: calc(100vh - 60px);
     }
 
     /* 左侧边栏 */
     aside.sidebar {
-      width: 276px;
+      width: 272px;
+      flex-shrink: 0;
       position: sticky;
       top: 60px;
       height: calc(100vh - 60px);
       overflow-y: auto;
-      background: var(--bg-subtle);
       border-right: 1px solid var(--border);
-      padding: 20px 16px 32px;
-      flex-shrink: 0;
+      background: var(--surface);
+      padding: 20px 14px 32px;
     }
 
-    .search-box {
+    .search-wrap {
       position: relative;
       margin-bottom: 20px;
     }
 
-    .search-box svg {
+    .search-icon {
       position: absolute;
       left: 10px;
       top: 50%;
       transform: translateY(-50%);
-      color: var(--text-muted);
+      color: var(--ink-subtle);
       pointer-events: none;
     }
 
-    .search-box input {
+    .search-wrap input {
       width: 100%;
-      background: var(--bg);
+      background: var(--surface-subtle);
       border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
+      border-radius: 8px;
       padding: 8px 12px 8px 32px;
-      color: var(--text);
+      color: var(--ink);
       font-size: 13px;
       font-family: inherit;
-      caret-color: var(--primary);
-      transition: border-color 0.15s, box-shadow 0.15s;
+      transition: border-color 0.15s var(--ease), background-color 0.15s var(--ease);
     }
 
-    .search-box input::placeholder {
-      color: var(--text-muted);
+    .search-wrap input::placeholder {
+      color: var(--ink-subtle);
     }
 
-    .search-box input:focus {
+    .search-wrap input:focus {
       outline: none;
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(224, 70, 0, 0.12);
+      background: var(--surface);
+      border-color: var(--accent);
     }
 
     .nav-group {
@@ -251,289 +258,237 @@
     .nav-group-title {
       font-size: 11.5px;
       font-weight: 700;
-      letter-spacing: 0.04em;
-      color: var(--text-muted);
-      margin-bottom: 6px;
-      padding: 0 10px;
+      color: var(--ink-subtle);
+      padding: 0 10px 6px;
+      letter-spacing: 0.02em;
     }
 
     .nav-list {
       list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
     }
 
     .nav-item a {
       display: block;
       padding: 6px 10px;
-      color: var(--text-secondary);
-      text-decoration: none;
       font-size: 13.5px;
-      border-radius: var(--radius-sm);
-      transition: background-color 0.15s, color 0.15s;
+      color: var(--ink-muted);
+      text-decoration: none;
+      border-radius: 6px;
+      transition: color 0.15s var(--ease), background-color 0.15s var(--ease);
     }
 
     .nav-item a:hover {
-      color: var(--text);
-      background: var(--bg-muted);
+      color: var(--ink);
+      background: var(--surface-subtle);
     }
 
     .nav-item a.active {
-      color: var(--primary-hover);
-      background: var(--primary-soft);
+      color: var(--accent);
+      background: var(--accent-tint);
       font-weight: 600;
     }
 
-    /* 主内容区 */
+    /* 正文区域 */
     main.content {
       flex: 1;
       min-width: 0;
-      padding: 40px 56px 80px;
-      max-width: 920px;
+      padding: 40px 56px 88px;
+      max-width: 940px;
     }
 
     section {
-      scroll-margin-top: 84px;
+      scroll-margin-top: 82px;
+    }
+
+    section + section {
+      margin-top: 52px;
+      padding-top: 36px;
+      border-top: 1px solid var(--border);
     }
 
     h1 {
       font-size: 32px;
+      line-height: 1.25;
       font-weight: 800;
       letter-spacing: -0.025em;
-      line-height: 1.25;
-      color: var(--text);
+      color: var(--ink);
       text-wrap: balance;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
     }
 
     .lead {
-      font-size: 16.5px;
-      color: var(--text-secondary);
-      margin-bottom: 28px;
-      line-height: 1.7;
-      max-width: 72ch;
+      font-size: 16px;
+      line-height: 1.75;
+      color: var(--ink-muted);
+      max-width: 68ch;
       text-wrap: pretty;
+      margin-bottom: 28px;
     }
 
     h2 {
       font-size: 22px;
+      line-height: 1.35;
       font-weight: 700;
-      letter-spacing: -0.015em;
-      margin-top: 48px;
-      margin-bottom: 16px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--border);
-      color: var(--text);
+      letter-spacing: -0.02em;
+      color: var(--ink);
       text-wrap: balance;
+      margin-bottom: 14px;
       display: flex;
       align-items: center;
-      gap: 9px;
+      gap: 10px;
     }
 
-    h2 svg, h3 svg {
-      color: var(--primary);
+    h2 .sec-ic {
+      color: var(--accent);
       flex-shrink: 0;
     }
 
     h3 {
-      font-size: 17px;
-      font-weight: 600;
+      font-size: 16.5px;
+      line-height: 1.4;
+      font-weight: 700;
+      color: var(--ink);
+      text-wrap: balance;
       margin-top: 28px;
       margin-bottom: 10px;
-      color: var(--text);
     }
 
     p {
-      margin-bottom: 14px;
-      color: var(--text-secondary);
-      max-width: 74ch;
+      max-width: 68ch;
       text-wrap: pretty;
+      margin-bottom: 14px;
+      color: var(--ink-body);
     }
 
     ul, ol {
+      max-width: 68ch;
+      padding-left: 20px;
       margin-bottom: 16px;
-      padding-left: 22px;
-      color: var(--text-secondary);
-      max-width: 74ch;
+      color: var(--ink-body);
     }
 
     li {
       margin-bottom: 6px;
     }
 
-    li strong, p strong {
-      color: var(--text);
+    code {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      background: var(--surface-subtle);
+      color: var(--ink);
+      border: 1px solid var(--border);
+      padding: 1px 5px;
+      border-radius: 5px;
     }
 
-    a.inline-link {
-      color: var(--primary-hover);
-      text-decoration: underline;
-      text-underline-offset: 3px;
-    }
-
-    /* 特性栅格 */
-    .arch-grid {
+    /* 特性网格 */
+    .feature-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 14px;
-      margin: 24px 0 12px;
+      margin: 22px 0;
     }
 
-    .arch-card {
-      background: var(--bg-subtle);
+    .feature-card {
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: var(--radius-md);
+      border-radius: 10px;
       padding: 18px 20px;
-      transition: border-color 0.15s var(--ease), background-color 0.15s var(--ease);
+      transition: border-color 0.15s var(--ease), transform 0.15s var(--ease);
     }
 
-    .arch-card:hover {
+    .feature-card:hover {
       border-color: var(--border-strong);
-      background: var(--bg);
+      transform: translateY(-1px);
     }
 
-    .arch-card-head {
+    .fc-head {
       display: flex;
       align-items: center;
-      gap: 10px;
-      margin-bottom: 8px;
+      gap: 9px;
+      margin-bottom: 6px;
     }
 
-    .arch-icon {
-      width: 30px;
-      height: 30px;
+    .fc-icon {
+      width: 28px;
+      height: 28px;
       border-radius: 7px;
-      background: var(--primary-soft);
-      color: var(--primary);
+      background: var(--accent-tint);
+      color: var(--accent);
       display: inline-flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
     }
 
-    .arch-card h4 {
+    .feature-card h4 {
       font-size: 15px;
       font-weight: 700;
-      color: var(--text);
+      color: var(--ink);
     }
 
-    .arch-card p {
+    .feature-card p {
       font-size: 13.5px;
-      color: var(--text-secondary);
-      margin: 0;
       line-height: 1.6;
+      color: var(--ink-muted);
+      margin: 0;
     }
 
-    /* Callouts */
+    /* 提示横幅 Callouts (严格 1px 边框) */
     .callout {
-      border: 1px solid var(--border);
-      background: var(--bg-subtle);
-      padding: 14px 18px;
-      border-radius: var(--radius-md);
+      border-radius: 9px;
+      padding: 14px 16px;
       margin: 18px 0;
+      border: 1px solid var(--border);
+      background: var(--surface);
       font-size: 14px;
-      color: var(--text-secondary);
-      max-width: 74ch;
     }
 
-    .callout-title {
-      font-weight: 700;
-      margin-bottom: 4px;
+    .callout-head {
       display: flex;
       align-items: center;
-      gap: 7px;
-      color: var(--text);
+      gap: 8px;
+      font-weight: 700;
+      margin-bottom: 6px;
     }
 
     .callout.info {
-      border-color: var(--info-border);
       background: var(--info-bg);
+      border-color: var(--info-border);
+      color: #0c4a6e;
     }
-    .callout.info .callout-title { color: var(--info); }
+    .callout.info .callout-head { color: var(--info-ink); }
 
-    .callout.warning {
-      border-color: var(--warning-border);
-      background: var(--warning-bg);
+    .callout.warn {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: #78350f;
     }
-    .callout.warning .callout-title { color: var(--warning); }
+    .callout.warn .callout-head { color: var(--warn-ink); }
 
-    .callout.success {
-      border-color: var(--success-border);
-      background: var(--success-bg);
+    .callout.ok {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: #14532d;
     }
-    .callout.success .callout-title { color: var(--success); }
+    .callout.ok .callout-head { color: var(--ok-ink); }
 
-    /* 代码块 */
-    .code-block-wrapper {
-      position: relative;
-      margin: 14px 0 22px;
-      border-radius: var(--radius-md);
-      border: 1px solid var(--code-border);
-      background: var(--code-bg);
-      overflow: hidden;
-      box-shadow: var(--shadow-sm);
+    .callout ul {
+      margin-bottom: 0;
+      margin-top: 6px;
     }
 
-    .code-header {
-      background: var(--code-header);
-      padding: 8px 14px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 1px solid var(--code-border);
-      font-size: 12px;
-      color: #b8b0a8;
-      font-family: var(--font-mono);
-    }
-
-    .copy-btn {
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      color: #e7e2dd;
-      padding: 3px 10px;
-      font-size: 12px;
-      font-family: var(--font-sans);
-      border-radius: 5px;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: background-color 0.15s, border-color 0.15s;
-    }
-
-    .copy-btn:hover {
-      background: var(--primary);
-      border-color: var(--primary);
-      color: #fff;
-    }
-
-    pre {
-      padding: 15px 16px;
-      overflow-x: auto;
-      font-family: var(--font-mono);
-      font-size: 13px;
-      line-height: 1.6;
-      color: var(--code-text);
-    }
-
-    code {
-      font-family: var(--font-mono);
-      background: var(--bg-muted);
-      padding: 2px 6px;
-      border-radius: 4px;
-      font-size: 13px;
-      color: var(--primary-hover);
-    }
-
-    pre code {
-      background: transparent;
-      padding: 0;
-      color: inherit;
-    }
-
-    /* 表格 */
+    /* 表格包装 */
     .table-wrap {
+      width: 100%;
       overflow-x: auto;
       margin: 16px 0 22px;
       border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      background: var(--bg);
+      border-radius: 10px;
+      background: var(--surface);
     }
 
     table {
@@ -551,23 +506,133 @@
     }
 
     th {
-      background: var(--bg-subtle);
-      color: var(--text);
+      background: var(--surface-subtle);
+      color: var(--ink);
       font-weight: 600;
+      font-size: 12.5px;
       white-space: nowrap;
-    }
-
-    td {
-      color: var(--text-secondary);
     }
 
     tr:last-child td {
       border-bottom: none;
     }
 
-    /* 选项卡 */
+    /* 代码块 */
+    .code-block-wrapper {
+      margin: 14px 0 20px;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid #27272a;
+      background: var(--code-bg);
+    }
+
+    .code-header {
+      background: var(--code-header);
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: #a1a1aa;
+    }
+
+    .copy-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #e4e4e7;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 3px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.15s var(--ease), border-color 0.15s var(--ease);
+    }
+
+    .copy-btn:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .copy-btn.copied {
+      background: var(--ok-ink);
+      border-color: var(--ok-ink);
+      color: #ffffff;
+    }
+
+    pre {
+      padding: 14px 16px;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--code-ink);
+    }
+
+    pre code {
+      background: transparent;
+      border: none;
+      padding: 0;
+      color: inherit;
+      font-size: inherit;
+    }
+
+    /* 步骤时间轴 */
+    .step-track {
+      position: relative;
+      margin: 20px 0 24px;
+      padding-left: 30px;
+    }
+
+    .step-track::before {
+      content: "";
+      position: absolute;
+      left: 10px;
+      top: 6px;
+      bottom: 6px;
+      width: 1px;
+      background: var(--border-strong);
+    }
+
+    .step-item {
+      position: relative;
+      margin-bottom: 24px;
+    }
+
+    .step-bullet {
+      position: absolute;
+      left: -30px;
+      top: 2px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 0 3px var(--bg);
+    }
+
+    .step-title {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+
+    /* Tabs */
     .tab-container {
-      margin: 18px 0;
+      margin: 16px 0 22px;
     }
 
     .tab-nav {
@@ -581,25 +646,25 @@
     .tab-btn {
       background: transparent;
       border: none;
+      border-bottom: 2px solid transparent;
       padding: 8px 14px;
-      color: var(--text-muted);
+      font-family: inherit;
       font-size: 13.5px;
       font-weight: 600;
-      font-family: inherit;
+      color: var(--ink-muted);
       cursor: pointer;
-      border-bottom: 2px solid transparent;
-      margin-bottom: -1px;
       white-space: nowrap;
-      transition: color 0.15s, border-color 0.15s;
+      margin-bottom: -1px;
+      transition: color 0.15s var(--ease), border-color 0.15s var(--ease);
     }
 
     .tab-btn:hover {
-      color: var(--text);
+      color: var(--ink);
     }
 
     .tab-btn.active {
-      color: var(--primary);
-      border-bottom-color: var(--primary);
+      color: var(--accent);
+      border-bottom-color: var(--accent);
     }
 
     .tab-content {
@@ -610,92 +675,53 @@
       display: block;
     }
 
-    /* 主题色板 */
-    .theme-preview-grid {
+    /* 5 套主题色卡 */
+    .theme-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 12px;
-      margin: 18px 0;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+      margin: 16px 0;
     }
 
     .theme-card {
-      border-radius: var(--radius-md);
+      background: var(--surface);
       border: 1px solid var(--border);
+      border-radius: 9px;
       padding: 12px;
-      background: var(--bg);
-      text-align: center;
     }
 
-    .theme-swatch {
-      height: 36px;
-      border-radius: var(--radius-sm);
+    .theme-dot {
+      width: 100%;
+      height: 24px;
+      border-radius: 5px;
       margin-bottom: 10px;
     }
 
     .theme-name {
-      font-weight: 700;
       font-size: 13.5px;
-      margin-bottom: 3px;
-      color: var(--text);
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 2px;
+    }
+
+    .theme-code {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--ink-subtle);
+      margin-bottom: 4px;
     }
 
     .theme-desc {
       font-size: 12px;
-      color: var(--text-muted);
+      color: var(--ink-muted);
+      line-height: 1.45;
     }
 
-    /* 步骤条 */
-    .step-track {
-      position: relative;
-      margin: 20px 0 28px;
-      padding-left: 30px;
-    }
-
-    .step-track::before {
-      content: '';
-      position: absolute;
-      left: 10px;
-      top: 6px;
-      bottom: 6px;
-      width: 1px;
-      background: var(--border-strong);
-    }
-
-    .step-item {
-      position: relative;
-      margin-bottom: 22px;
-    }
-
-    .step-bullet {
-      position: absolute;
-      left: -30px;
-      top: 1px;
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      background: var(--primary);
-      color: #fff;
-      font-size: 11.5px;
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 0 0 3px var(--bg);
-    }
-
-    .step-title {
-      font-size: 15.5px;
-      font-weight: 700;
-      color: var(--text);
-      margin-bottom: 6px;
-    }
-
-    /* FAQ 手风琴 */
+    /* FAQ 折叠 */
     .faq-item {
-      background: var(--bg);
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: var(--radius-md);
+      border-radius: 9px;
       margin-bottom: 10px;
       overflow: hidden;
     }
@@ -706,62 +732,61 @@
       border: none;
       text-align: left;
       font-family: inherit;
-      color: var(--text);
       padding: 14px 18px;
-      font-weight: 600;
       font-size: 14.5px;
+      font-weight: 600;
+      color: var(--ink);
       cursor: pointer;
       display: flex;
-      justify-content: space-between;
       align-items: center;
+      justify-content: space-between;
       gap: 12px;
-      transition: background-color 0.15s;
     }
 
     .faq-question:hover {
-      background: var(--bg-subtle);
+      background: var(--surface-subtle);
+    }
+
+    .faq-chevron {
+      color: var(--ink-subtle);
+      flex-shrink: 0;
+      transition: transform 0.2s var(--ease);
+    }
+
+    .faq-item.open .faq-chevron {
+      transform: rotate(180deg);
     }
 
     .faq-answer {
-      padding: 12px 18px 16px;
-      color: var(--text-secondary);
-      font-size: 14px;
       display: none;
-      line-height: 1.65;
+      padding: 12px 18px 16px;
+      font-size: 14px;
+      color: var(--ink-body);
       border-top: 1px solid var(--border);
-      background: var(--bg-subtle);
+      line-height: 1.65;
     }
 
     .faq-item.open .faq-answer {
       display: block;
     }
 
-    .faq-icon {
-      color: var(--text-muted);
-      transition: transform 0.2s var(--ease);
-      flex-shrink: 0;
-    }
-
-    .faq-item.open .faq-icon {
-      transform: rotate(180deg);
-    }
-
-    .search-empty {
+    /* 搜索空状态 */
+    .empty-search {
       display: none;
-      margin: 28px 0;
-      padding: 28px;
+      padding: 36px 24px;
       text-align: center;
-      border: 1px dashed var(--border-strong);
-      border-radius: var(--radius-md);
-      color: var(--text-muted);
-      background: var(--bg-subtle);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--ink-muted);
+      margin-top: 20px;
     }
 
     footer.doc-footer {
       margin-top: 56px;
       padding-top: 22px;
       border-top: 1px solid var(--border);
-      color: var(--text-muted);
+      color: var(--ink-subtle);
       font-size: 13px;
       display: flex;
       flex-wrap: wrap;
@@ -769,16 +794,23 @@
       gap: 10px;
     }
 
-    /* 移动端适配 */
-    @media (max-width: 960px) {
-      header.topbar {
-        padding: 0 16px;
+    /* 响应式 */
+    .sidebar-backdrop {
+      display: none;
+    }
+
+    @media (max-width: 1024px) {
+      .theme-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
       }
+      main.content {
+        padding: 32px 28px 64px;
+      }
+    }
+
+    @media (max-width: 860px) {
       .menu-toggle {
         display: inline-flex;
-      }
-      .brand-sub {
-        display: none;
       }
       .top-links a:not(.btn-install) {
         display: none;
@@ -788,339 +820,311 @@
         top: 60px;
         left: 0;
         bottom: 0;
-        z-index: 40;
+        z-index: 45;
         transform: translateX(-100%);
-        transition: transform 0.2s var(--ease);
-        box-shadow: 0 12px 28px rgba(26, 20, 16, 0.12);
+        transition: transform 0.22s var(--ease);
+        box-shadow: 0 12px 30px rgba(9, 9, 11, 0.12);
       }
       aside.sidebar.open {
         transform: translateX(0);
       }
-      main.content {
-        padding: 24px 18px 60px;
+      .sidebar-backdrop.open {
+        display: block;
+        position: fixed;
+        inset: 60px 0 0 0;
+        background: rgba(9, 9, 11, 0.35);
+        z-index: 44;
       }
-      .arch-grid {
+      .feature-grid {
         grid-template-columns: 1fr;
+      }
+      main.content {
+        padding: 24px 18px 56px;
+      }
+      h1 {
+        font-size: 26px;
       }
     }
   </style>
 </head>
 <body>
 
-  <!-- 顶部导航 -->
   <header class="topbar">
-    <div class="brand-group">
-      <button type="button" class="menu-toggle" id="menuToggle" aria-label="展开或收起目录">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+    <div class="topbar-left">
+      <button type="button" class="menu-toggle" id="menuToggle" aria-label="切换导航目录">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
       </button>
-      <a class="brand" href="#intro">
-        <span class="brand-mark" aria-hidden="true">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
-        </span>
-        <span class="brand-title">启灵CPS</span>
-        <span class="brand-sub">部署与开发文档</span>
+      <a href="#intro" class="brand">
+        <span class="brand-mark">Q</span>
+        <span class="brand-title">qilingcps 启灵CPS</span>
+        <span class="brand-tag">Documentation</span>
       </a>
     </div>
-    <div class="top-links">
-      <a href="#structure">源码目录</a>
-      <a href="/admin/" target="_blank">管理后台</a>
-      <a href="/h5/" target="_blank">H5 商城</a>
-      <a href="/install" target="_blank" class="btn-install">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-        安装向导
-      </a>
-    </div>
+    <nav class="top-links" aria-label="快捷入口">
+      <a href="#source-packaging">源码打包</a>
+      <a href="/admin/" target="_blank" rel="noopener">管理后台</a>
+      <a href="/h5/" target="_blank" rel="noopener">H5 商城</a>
+      <a href="/install" target="_blank" rel="noopener" class="btn-install">安装向导</a>
+    </nav>
   </header>
 
-  <div class="layout-container">
-    <!-- 侧边导航栏 -->
-    <aside class="sidebar" id="sidebar">
-      <div class="search-box">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
-        <input type="text" id="searchInput" placeholder="搜索目录、命令、配置..." />
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebar" aria-label="文档目录">
+      <div class="search-wrap">
+        <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input type="text" id="searchInput" placeholder="搜索章节、命令、配置..." aria-label="搜索文档" />
       </div>
 
       <div class="nav-group">
         <div class="nav-group-title">系统概述</div>
         <ul class="nav-list">
-          <li class="nav-item"><a href="#intro" class="active">系统定位与架构</a></li>
-          <li class="nav-item"><a href="#structure">目录结构与多端源码</a></li>
-          <li class="nav-item"><a href="#prerequisites">前提条件与环境配置</a></li>
+          <li class="nav-item"><a href="#intro" class="active">架构概览与目录结构</a></li>
+          <li class="nav-item"><a href="#prerequisites">环境依赖与端口规范</a></li>
         </ul>
       </div>
 
       <div class="nav-group">
         <div class="nav-group-title">部署与安装</div>
         <ul class="nav-list">
-          <li class="nav-item"><a href="#quickstart">极速 5 步生产部署</a></li>
-          <li class="nav-item"><a href="#nginx-config">Nginx 完整配置指南</a></li>
-          <li class="nav-item"><a href="#web-installer">Web 图形安装向导</a></li>
+          <li class="nav-item"><a href="#quickstart">服务器 5 步部署 (PM2)</a></li>
+          <li class="nav-item"><a href="#docker-deploy">Docker Compose 部署</a></li>
+          <li class="nav-item"><a href="#nginx-config">Nginx 反向代理配置</a></li>
+          <li class="nav-item"><a href="#web-installer">Web 一键安装向导</a></li>
         </ul>
       </div>
 
       <div class="nav-group">
-        <div class="nav-group-title">核心功能与配置</div>
+        <div class="nav-group-title">后台与业务模块</div>
         <ul class="nav-list">
+          <li class="nav-item"><a href="#system-settings">系统设置全景 (凭据/AI/DB)</a></li>
+          <li class="nav-item"><a href="#redis-cache">Redis 高速缓存与隔离</a></li>
           <li class="nav-item"><a href="#storage-guide">对象存储中心 (OSS/COS/BYOS)</a></li>
-          <li class="nav-item"><a href="#themes">5 套行业视觉主题</a></li>
-          <li class="nav-item"><a href="#cron-jobs">定时任务调度 (Crontab)</a></li>
+          <li class="nav-item"><a href="#themes">可视化装修与 5 套主题</a></li>
+          <li class="nav-item"><a href="#miniprogram">微信小程序打包与发布</a></li>
+          <li class="nav-item"><a href="#cron-jobs">定时任务调度</a></li>
           <li class="nav-item"><a href="#multi-tenancy">多租户与多站点运营</a></li>
         </ul>
       </div>
 
       <div class="nav-group">
-        <div class="nav-group-title">运维与开源协议</div>
+        <div class="nav-group-title">开源与运维</div>
         <ul class="nav-list">
+          <li class="nav-item"><a href="#source-packaging">GitHub 源码打包与发布</a></li>
           <li class="nav-item"><a href="#ops-commands">日常运维命令速查</a></li>
-          <li class="nav-item"><a href="#troubleshooting">常见问题与排错 (FAQ)</a></li>
-          <li class="nav-item"><a href="#license">开源协议与来源说明</a></li>
+          <li class="nav-item"><a href="#troubleshooting">常见问题排查 (FAQ)</a></li>
         </ul>
       </div>
     </aside>
 
-    <!-- 主文档内容区 -->
-    <main class="content">
-      <div id="searchEmpty" class="search-empty">未找到匹配的章节，请尝试更换关键词（例如：小程序、Nginx、OSS、Crontab）。</div>
+    <main class="content" id="mainContent">
 
       <!-- 1. 系统定位与架构 -->
       <section id="intro">
-        <h1>启灵CPS · 多租户全域流量变现 SaaS</h1>
+        <h1>qilingcps (启灵CPS) · 全域流量变现 SaaS 文档</h1>
         <p class="lead">
-          私有化独立部署的全域流量变现系统。基于 <strong>Node.js 20+ / PostgreSQL / Vue 3 / uni-app / Nginx / PM2</strong> 构建，支持小程序、H5、PC 管理后台与开源自主运维，脱离第三方云托管与低代码束缚。
+          私有化独立运行的企业级 CPS 与自营电商变现系统。基于 <strong>Node.js 20+ / Express / TypeScript / PostgreSQL / Redis / Vue 3 / uni-app</strong> 构建，单套源码即可承载多租户、多域名、H5 与微信小程序全端运营。
         </p>
 
-        <div class="arch-grid">
-          <div class="arch-card">
-            <div class="arch-card-head">
-              <span class="arch-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></span>
-              <h4>多租户物理隔离</h4>
+        <div class="feature-grid">
+          <div class="feature-card">
+            <div class="fc-head">
+              <span class="fc-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg></span>
+              <h4>多租户物理隔离 (site_id)</h4>
             </div>
-            <p>基于全局 <code>site_id</code> 数据隔离，支持分配多站长、专属域名、独立装修与分销结算比例。</p>
+            <p>按站点隔离商品流、供应商凭据、微信支付参数、企业微信客服、分销结算比例与独立装修方案。</p>
           </div>
-          <div class="arch-card">
-            <div class="arch-card-head">
-              <span class="arch-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M12 12v9"/><path d="m16 16-4-4-4 4"/></svg></span>
-              <h4>双轨对象存储体系</h4>
+
+          <div class="feature-card">
+            <div class="fc-head">
+              <span class="fc-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></svg></span>
+              <h4>Redis 隔离缓存 + 自动降级</h4>
             </div>
-            <p>内置本地磁盘、阿里云 OSS、腾讯云 COS，并支持子站点自带专属存储桶 (BYOS)。</p>
+            <p>默认连接独立 <code>db 1</code> 与 <code>ql_cps:</code> 前缀，不碰撞同机 WordPress；未开启或异常时无缝降级本地内存缓存。</p>
           </div>
-          <div class="arch-card">
-            <div class="arch-card-head">
-              <span class="arch-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="13.5" cy="6.5" r=".5"/><circle cx="17.5" cy="10.5" r=".5"/><circle cx="8.5" cy="7.5" r=".5"/><circle cx="6.5" cy="12.5" r=".5"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg></span>
-              <h4>5 套行业视觉主题</h4>
+
+          <div class="feature-card">
+            <div class="fc-head">
+              <span class="fc-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 2 7l10 5 10-5-10-5Z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg></span>
+              <h4>Schema 装修 + AI 大模型换肤</h4>
             </div>
-            <p>提供中国红、活力橙、极光紫、科技蓝、翠竹绿，后台实时预览并下发至 H5 与小程序。</p>
+            <p>47+ 可视化装修组件与 5 套预设主题，配合平台级 LLM 接口生成页面结构，H5 与小程序热更新渲染。</p>
           </div>
-          <div class="arch-card">
-            <div class="arch-card-head">
-              <span class="arch-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span>
-              <h4>轻量高并发架构</h4>
+
+          <div class="feature-card">
+            <div class="fc-head">
+              <span class="fc-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></span>
+              <h4>完整变现与对账闭环</h4>
             </div>
-            <p>PostgreSQL 原生连接池事务驱动，配合 Nginx 静态直出，2 核 4G 服务器即可稳定运行。</p>
+            <p>覆盖京东/淘宝/拼多多/唯品会转链、品牌三轨对账、自营交易链、签到元宝、三级分销与提现审核。</p>
           </div>
         </div>
-      </section>
 
-      <!-- 2. 目录结构与多端源码 -->
-      <section id="structure">
-        <h2>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
-          项目目录结构与多端源码
-        </h2>
-        <p>仓库采用 npm Workspaces Monorepo 结构管理四端代码，各核心目录分工如下：</p>
-
-        <div class="code-block-wrapper">
-          <div class="code-header">
-            <span>仓库目录结构</span>
-            <button type="button" class="copy-btn" onclick="copyCode(this)">复制结构</button>
-          </div>
-          <pre><code>.
-├── apps/
-│   ├── mini/                   # 微信小程序前端源码（uni-app + Vue3）
-│   │   ├── src/                # 主包 pages/、分包 pkg-*、core/、styles/
-│   │   ├── custom-tab-bar-src/ # 自定义毛玻璃底部导航源码
-│   │   ├── sites/              # 本地多站点小程序构建配置（如 site-a/config.json）
-│   │   └── scripts/            # 图标生成、Tabbar、版本号与站点参数注入脚本
-│   ├── h5/                     # 移动端 H5 前端源码（uni-app + Vue3）
-│   ├── admin/                  # PC 运营管理后台源码（Vue3 + Vite + Element Plus）
-│   └── portal/                 # 官网门户与在线帮助文档静态页面
-├── packages/
-│   ├── renderer/               # H5 与小程序共用的 DIY 页面渲染器唯一源码源
-│   └── apps/                   # 同步桥接目录（构建前由 sync.mjs 自动同步）
-├── server/                     # Node.js + TypeScript 后端 API 与定时任务服务
-│   ├── src/                    # 路由、数据库客户端、定时任务、存储与安装向导
-│   └── Dockerfile              # 服务端容器镜像定义
-├── deploy/
-│   ├── migrations/             # PostgreSQL 建表与增量迁移 SQL（001 ~ 047）
-│   ├── seed/                   # 初始化种子数据
-│   ├── nginx/                  # Nginx 生产配置模板（qilingcps.conf）
-│   ├── functions/              # 云函数形态定时触发器（可选）
-│   └── scripts/                # 迁移、初始化、打包、部署与校验脚本
-└── docs/                       # 目录说明、设计评审文档、Schema 草案与 UI 预览图</code></pre>
-        </div>
-
+        <h3>仓库目录结构</h3>
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
-                <th>端别</th>
-                <th>源码目录</th>
-                <th>开发 / 构建命令</th>
-                <th>编译产物路径</th>
+                <th>目录 / 文件</th>
+                <th>职责说明</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <td><strong>微信小程序前端</strong></td>
-                <td><code>apps/mini/</code></td>
-                <td>开发：<code>npm run dev:mp-weixin -w apps/mini</code><br/>打包：<code>npm run build:mini</code></td>
-                <td><code>apps/mini/dist/build/mp-weixin/</code>（微信开发者工具导入）</td>
-              </tr>
-              <tr>
-                <td><strong>移动端 H5</strong></td>
-                <td><code>apps/h5/</code></td>
-                <td>打包：<code>npm run build:h5</code></td>
-                <td><code>apps/h5/dist/build/h5/</code></td>
-              </tr>
-              <tr>
-                <td><strong>PC 管理后台</strong></td>
-                <td><code>apps/admin/</code></td>
-                <td>开发：<code>npm run dev -w apps/admin</code><br/>打包：<code>npm run build:admin</code></td>
-                <td><code>apps/admin/dist/</code></td>
-              </tr>
-              <tr>
-                <td><strong>Node.js 后端</strong></td>
                 <td><code>server/</code></td>
-                <td>开发：<code>npm run dev:server</code><br/>打包：<code>npm run build:server</code></td>
-                <td><code>server/dist/</code></td>
+                <td>Node.js + Express + TypeScript 后端 API、定时任务 (<code>cron.ts</code>)、Redis 缓存与 <code>/install</code> 安装向导</td>
+              </tr>
+              <tr>
+                <td><code>apps/admin/</code></td>
+                <td>Vue 3 + Element Plus 管理中台（站点、商品、分销、订单、AI 装修、系统设置）</td>
+              </tr>
+              <tr>
+                <td><code>apps/h5/</code></td>
+                <td>uni-app H5 移动端商城（打包输出至 <code>apps/h5/dist/build/h5</code>）</td>
+              </tr>
+              <tr>
+                <td><code>apps/mini/</code></td>
+                <td>uni-app 微信小程序端源码及多站点构建脚本（<code>apps/mini/scripts/</code>）</td>
+              </tr>
+              <tr>
+                <td><code>apps/portal/</code></td>
+                <td>官方门户首页静态站点</td>
+              </tr>
+              <tr>
+                <td><code>packages/</code></td>
+                <td>Monorepo 共享包（<code>packages/renderer</code> 装修渲染器、<code>packages/apps</code> 共享模块）</td>
+              </tr>
+              <tr>
+                <td><code>deploy/</code></td>
+                <td>46+ PostgreSQL 迁移 SQL (<code>migrations/</code>)、种子数据 (<code>seed/</code>)、打包脚本 (<code>scripts/pack.mjs</code>)、Nginx 模板</td>
+              </tr>
+              <tr>
+                <td><code>docs/</code></td>
+                <td>系统在线文档（<code>docs/index.html</code>）及设计评审归档</td>
               </tr>
             </tbody>
           </table>
         </div>
-
-        <div class="callout info">
-          <div class="callout-title">微信小程序接口域名配置</div>
-          在打包微信小程序前，请先到 <code>apps/mini/src/utils/request.js</code> 中将 <code>API_BASE</code> 修改为您的后端 HTTPS 域名，并在微信公众平台配置 request 合法域名。多站点独立打包详见 <code>apps/mini/sites/README.md</code>。
-        </div>
       </section>
 
-      <!-- 3. 前提条件与环境要求 -->
+      <!-- 2. 环境依赖 -->
       <section id="prerequisites">
         <h2>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
-          前提条件与环境配置
+          <svg class="sec-ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76Z"/></svg>
+          环境依赖与端口规范
         </h2>
-        <p>在开始部署前，请确保服务器已准备以下基础软件与网络条件：</p>
+        <p>推荐服务器配置：2 核 4G 及以上（Linux 64 位，Ubuntu 22.04 / Debian 12 / Alibaba Cloud Linux 3 / Rocky 9）。</p>
 
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
-                <th>依赖项</th>
+                <th>组件</th>
                 <th>版本要求</th>
-                <th>用途与建议</th>
+                <th>用途与说明</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <td><strong>操作系统</strong></td>
-                <td>Linux (推荐 Alibaba Cloud Linux 3 / Ubuntu 22.04 / Debian 12)</td>
-                <td>标准 64 位服务器系统，开放 80、443 端口</td>
-              </tr>
-              <tr>
                 <td><strong>Node.js</strong></td>
-                <td><code>&gt;= 20.0.0</code> (推荐 v20.x 或 v22.x LTS)</td>
-                <td>后端 Express API 服务与前端构建引擎</td>
+                <td><code>&gt;= 20.0.0</code>（推荐 v20 / v22 LTS）</td>
+                <td>后端 API 与定时任务运行时，也是前端构建工具链基础</td>
               </tr>
               <tr>
                 <td><strong>PostgreSQL</strong></td>
-                <td><code>&gt;= 14.0</code> (推荐 15 或 16)</td>
-                <td>核心关系型数据库，支持 ACID 事务与 JSONB 高效查询</td>
+                <td><code>&gt;= 16.0</code>（推荐 18 / 19）</td>
+                <td>核心关系型数据库，承载多租户业务、JSONB 配置与事务账本</td>
+              </tr>
+              <tr>
+                <td><strong>Redis</strong></td>
+                <td><code>&gt;= 6.0</code>（可选，强烈推荐）</td>
+                <td>商品流与热词毫秒级加速；未启用时自动降级为进程内存缓存</td>
               </tr>
               <tr>
                 <td><strong>Nginx</strong></td>
                 <td><code>&gt;= 1.20</code></td>
-                <td>负责反向代理、SSL 终端与静态资源缓存直出</td>
+                <td>反向代理、HTTPS/SSL 终端、前后端静态资源分发</td>
               </tr>
               <tr>
                 <td><strong>PM2</strong></td>
                 <td>全局安装 (<code>npm i -g pm2</code>)</td>
-                <td>负责 Node.js 进程守护与故障自动重启</td>
-              </tr>
-              <tr>
-                <td><strong>域名与 SSL</strong></td>
-                <td>独立域名 (如 <code>your-domain.com</code>)</td>
-                <td>将 A 记录解析到服务器 IP，并配置 HTTPS 证书</td>
+                <td>托管 <code>qiling-cps-api</code> 与 <code>qiling-cps-cron</code> 守护进程</td>
               </tr>
             </tbody>
           </table>
         </div>
 
-        <div class="callout warning">
-          <div class="callout-title">安全建议</div>
-          PostgreSQL <code>5432</code> 端口与 Node.js <code>9000</code> 端口仅需监听本机 <code>127.0.0.1</code>，切勿在云服务器安全组中对公网开放 5432 或 9000 端口。
+        <div class="callout warn">
+          <div class="callout-head">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            安全端口规范
+          </div>
+          云服务器安全组仅对外开放 <code>80</code>、<code>443</code> 与 SSH 端口；PostgreSQL (<code>5432</code>)、Redis (<code>6379</code>) 和后端服务端口 (<code>9000</code>) 仅监听内网或 <code>127.0.0.1</code>，禁止对公网暴露。
         </div>
       </section>
 
-      <!-- 4. 极速 5 步生产部署 -->
+      <!-- 3. 服务器 5 步部署 -->
       <section id="quickstart">
         <h2>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-          极速 5 步生产部署
+          <svg class="sec-ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          服务器 5 步生产部署 (Nginx + PM2)
         </h2>
-        <p>以下以服务器部署根目录 <code>/data/wwwroot/tao</code> 为例：</p>
+        <p>以下以服务器部署目录 <code>/data/wwwroot/qilingcps</code> 为例。先在本地（或 CI）构建生产部署包 <code>qilingcps-deploy.zip</code>：</p>
+
+        <div class="code-block-wrapper">
+          <div class="code-header">
+            <span>本地构建生产部署包</span>
+            <button type="button" class="copy-btn" onclick="copyCode(this)">复制命令</button>
+          </div>
+          <pre><code>npm install
+npm run build:all
+npm run pack
+# 在根目录生成精简部署包：qilingcps-deploy.zip</code></pre>
+        </div>
 
         <div class="step-track">
           <div class="step-item">
             <div class="step-bullet">1</div>
-            <div class="step-title">拉取源码或解压部署包并授权</div>
-            <p>将代码放入服务器目录，编译前端与服务端产物（若直接上传编译好的部署包则直接解压）：</p>
+            <div class="step-title">上传并解压部署包</div>
             <div class="code-block-wrapper">
               <div class="code-header">
                 <span>Bash</span>
                 <button type="button" class="copy-btn" onclick="copyCode(this)">复制命令</button>
               </div>
-              <pre><code>mkdir -p /data/wwwroot/tao
-cd /data/wwwroot/tao
-
-# 若从源码编译全端产物：
-npm install
-npm run build:all
-
-# 确保 uploads 素材目录存在并授权
-mkdir -p /data/wwwroot/tao/uploads
-chmod -R 755 /data/wwwroot/tao
-chown -R www:www /data/wwwroot/tao</code></pre>
+              <pre><code>mkdir -p /data/wwwroot/qilingcps
+unzip -o qilingcps-deploy.zip -d /data/wwwroot/qilingcps
+cd /data/wwwroot/qilingcps
+mkdir -p uploads
+chmod -R 755 /data/wwwroot/qilingcps
+chown -R www:www /data/wwwroot/qilingcps   # 若 Nginx 使用 nginx 用户请改为 nginx:nginx</code></pre>
             </div>
           </div>
 
           <div class="step-item">
             <div class="step-bullet">2</div>
-            <div class="step-title">安装服务端生产依赖（如仅部署产物包）</div>
-            <p>若服务器仅放置打包后的精简包，安装生产依赖（含 <code>ali-oss</code>、<code>cos-nodejs-sdk-v5</code>、<code>pg</code>）：</p>
+            <div class="step-title">安装服务端生产依赖</div>
             <div class="code-block-wrapper">
               <div class="code-header">
                 <span>Bash</span>
                 <button type="button" class="copy-btn" onclick="copyCode(this)">复制命令</button>
               </div>
-              <pre><code>cd /data/wwwroot/tao
+              <pre><code>cd /data/wwwroot/qilingcps
 npm install --workspace=server --omit=dev</code></pre>
             </div>
           </div>
 
           <div class="step-item">
             <div class="step-bullet">3</div>
-            <div class="step-title">使用 PM2 启动后端服务</div>
-            <p>通过根目录内置的 <code>ecosystem.config.cjs</code> 启动 API 与定时任务守护进程：</p>
+            <div class="step-title">使用 PM2 启动服务</div>
+            <p>首次启动未检测到 <code>.install.lock</code> 时会自动进入安装守卫模式：</p>
             <div class="code-block-wrapper">
               <div class="code-header">
                 <span>Bash</span>
                 <button type="button" class="copy-btn" onclick="copyCode(this)">复制命令</button>
               </div>
-              <pre><code>cd /data/wwwroot/tao
+              <pre><code>cd /data/wwwroot/qilingcps
 pm2 start ecosystem.config.cjs
-
-# 查看运行状态与实时日志
 pm2 status
 pm2 logs qiling-cps-api</code></pre>
             </div>
@@ -1129,7 +1133,7 @@ pm2 logs qiling-cps-api</code></pre>
           <div class="step-item">
             <div class="step-bullet">4</div>
             <div class="step-title">配置 Nginx 反向代理并重载</div>
-            <p>参考下方 <code>deploy/nginx/qilingcps.conf</code> 模板完成配置并检查生效：</p>
+            <p>按下一节模板配置站点的 Nginx 规则并检查语法重载：</p>
             <div class="code-block-wrapper">
               <div class="code-header">
                 <span>Bash</span>
@@ -1141,37 +1145,65 @@ pm2 logs qiling-cps-api</code></pre>
 
           <div class="step-item">
             <div class="step-bullet">5</div>
-            <div class="step-title">运行 Web 图形安装向导</div>
-            <p>浏览器访问 <code>https://你的域名/install</code>，按向导 4 步完成数据库建表、管理员创建与初始化。</p>
+            <div class="step-title">完成 Web 安装向导</div>
+            <p>浏览器访问 <code>https://your-domain.com/install</code>，按向导完成建库与超管初始化，随后即可进入 <code>/admin/</code>。</p>
           </div>
         </div>
       </section>
 
-      <!-- 5. Nginx 完整配置指南 -->
+      <!-- 4. Docker Compose 部署 -->
+      <section id="docker-deploy">
+        <h2>
+          <svg class="sec-ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+          Docker Compose 容器化部署
+        </h2>
+        <p>源码根目录提供 <code>docker-compose.yml</code>，包含 <code>postgres:18-alpine</code> 与 <code>api</code> 服务（暴露 <code>9000</code> 端口，持久化挂载 <code>./uploads</code>、<code>./.env</code> 与 <code>./install.lock</code>）：</p>
+        <div class="code-block-wrapper">
+          <div class="code-header">
+            <span>Bash</span>
+            <button type="button" class="copy-btn" onclick="copyCode(this)">复制命令</button>
+          </div>
+          <pre><code>cp .env.example .env
+# 编辑 .env 填写 JWT_SECRET、ADMIN_INIT_PASSWORD 等核心变量
+docker compose up -d --build
+docker compose ps</code></pre>
+        </div>
+        <div class="callout info">
+          <div class="callout-head">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+            容器环境下连接 Redis 的地址说明
+          </div>
+          <code>docker-compose.yml</code> 默认未内置 Redis 容器。若在容器部署中启用后台 Redis 缓存，Host <strong>不要填 <code>127.0.0.1</code></strong>（容器内回环指向容器自身），请填写宿主机内网 IP 或同一 Docker 网络中的 Redis 服务名。
+        </div>
+      </section>
+
+      <!-- 5. Nginx 配置 -->
       <section id="nginx-config">
         <h2>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>
-          Nginx 生产环境配置模板
+          <svg class="sec-ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          Nginx 生产配置模板
         </h2>
-        <p>对应仓库中的 <code>deploy/nginx/qilingcps.conf</code>，覆盖静态资源映射、SSE 流式传输反代与本地素材直出。</p>
+        <p>请将配置中的 <code>your-domain.com</code> 与证书路径替换为你的实际域名和 SSL 证书路径（仓库模板亦可参考 <code>deploy/nginx/fyt360.conf</code>）。</p>
 
-        <div class="callout warning">
-          <div class="callout-title">必须禁用 proxy_buffering</div>
-          安装向导与 AI 对话均采用 Server-Sent Events (SSE) 流式推送进度。如果 Nginx 开启缓冲，页面会出现进度条卡住不动的情况，因此 <code>/install</code> 与 <code>/api/</code> 必须配置 <code>proxy_buffering off;</code>。
+        <div class="callout warn">
+          <div class="callout-head">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            必须关闭 SSE 流式缓冲
+          </div>
+          安装向导使用 Server-Sent Events (SSE) 实时推送建表进度，<code>/install</code> 与 <code>/api/</code> 必须配置 <code>proxy_buffering off;</code> 和 <code>proxy_cache off;</code>，否则安装进度条会卡住不动。
         </div>
 
         <div class="code-block-wrapper">
           <div class="code-header">
             <span>/etc/nginx/conf.d/qilingcps.conf</span>
-            <button type="button" class="copy-btn" onclick="copyCode(this)">复制 Nginx 配置</button>
+            <button type="button" class="copy-btn" onclick="copyCode(this)">复制配置</button>
           </div>
-          <pre><code># 1. HTTP 80 强制跳转 HTTPS
-server {
+          <pre><code>server {
     listen 80;
     server_name your-domain.com;
 
     location ^~ /.well-known/acme-challenge/ {
-        root /data/wwwroot/tao;
+        root /data/wwwroot/qilingcps;
         try_files $uri =404;
     }
 
@@ -1180,22 +1212,16 @@ server {
     }
 }
 
-# 2. HTTPS 443 核心服务
 server {
     listen 443 ssl http2;
     server_name your-domain.com;
-    root /data/wwwroot/tao/apps/portal;
-    index index.html index.htm;
+    root /data/wwwroot/qilingcps/apps/portal;
+    index index.html;
 
-    # SSL 证书与密钥文件（替换为您的实际路径）
-    ssl_certificate /etc/letsencrypt/live/your-domain.com/fullchain.pem;
+    ssl_certificate     /etc/letsencrypt/live/your-domain.com/fullchain.pem;
     ssl_certificate_key /etc/letsencrypt/live/your-domain.com/privkey.pem;
-
-    ssl_protocols TLSv1.2 TLSv1.3;
-    ssl_ciphers HIGH:!aNULL:!MD5;
-    ssl_prefer_server_ciphers on;
-    ssl_session_cache shared:SSL:10m;
-    ssl_session_timeout 1d;
+    ssl_protocols       TLSv1.2 TLSv1.3;
+    ssl_ciphers         HIGH:!aNULL:!MD5;
 
     client_max_body_size 50M;
 
@@ -1203,82 +1229,77 @@ server {
     gzip_min_length 1k;
     gzip_types text/plain text/css application/json application/javascript text/xml image/svg+xml;
 
-    # 门户官网
+    # 1. 官方门户首页
     location / {
-        root /data/wwwroot/tao/apps/portal;
+        root /data/wwwroot/qilingcps/apps/portal;
         index index.html;
         try_files $uri $uri/ /index.html;
     }
 
-    # 管理后台 (Vue3 SPA)
+    # 2. 管理后台 (Vue 3 SPA)
     location /admin/ {
-        alias /data/wwwroot/tao/apps/admin/dist/;
+        alias /data/wwwroot/qilingcps/apps/admin/dist/;
         index index.html;
         try_files $uri $uri/ /admin/index.html;
     }
 
-    # 移动端 H5 商城
+    # 3. 移动端 H5 商城
     location /h5/ {
-        alias /data/wwwroot/tao/apps/h5/dist/build/h5/;
+        alias /data/wwwroot/qilingcps/apps/h5/dist/build/h5/;
         index index.html;
         try_files $uri $uri/ /h5/index.html;
     }
 
-    # 本地上传图片素材
+    # 4. 本地磁盘上传素材
     location /uploads/ {
-        alias /data/wwwroot/tao/uploads/;
+        alias /data/wwwroot/qilingcps/uploads/;
         expires 30d;
         add_header Cache-Control "public, no-transform";
         access_log off;
     }
 
     location /api/media/ {
-        alias /data/wwwroot/tao/uploads/;
+        alias /data/wwwroot/qilingcps/uploads/;
         expires 30d;
     }
 
-    # 后端 API 反代
+    # 5. 后端 API 反代
     location /api/ {
         proxy_pass http://127.0.0.1:9000;
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto https;
-
-        proxy_buffering off;
-        proxy_cache off;
+        proxy_set_header X-Forwarded-Proto $scheme;
         proxy_http_version 1.1;
         proxy_set_header Connection "";
+        proxy_buffering off;
+        proxy_cache off;
         proxy_read_timeout 300s;
     }
 
-    # Web 安装向导反代
+    # 6. Web 安装向导
     location /install {
         proxy_pass http://127.0.0.1:9000;
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto https;
+        proxy_set_header X-Forwarded-Proto $scheme;
         proxy_http_version 1.1;
         proxy_set_header Connection "";
         proxy_buffering off;
         proxy_cache off;
     }
 
-    # 文档中心
+    # 7. 在线文档与健康探针
     location /docs {
         proxy_pass http://127.0.0.1:9000;
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto https;
     }
 
-    # 健康探针
     location /healthz {
         proxy_pass http://127.0.0.1:9000;
         proxy_set_header Host $host;
-        proxy_set_header X-Real-IP $remote_addr;
     }
 
     location ~ /\.(?!well-known).* {
@@ -1288,376 +1309,575 @@ server {
         </div>
       </section>
 
-      <!-- 6. Web 图形安装向导 -->
+      <!-- 6. Web 安装向导 -->
       <section id="web-installer">
         <h2>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
-          Web 图形安装向导流程
+          <svg class="sec-ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          Web 一键安装向导
         </h2>
-        <p>访问 <code>https://你的域名/install</code> 即可进入图形化向导：</p>
+        <p>访问 <code>https://your-domain.com/install</code>，按 4 个步骤完成系统初始化：</p>
 
         <div class="step-track">
           <div class="step-item">
             <div class="step-bullet">1</div>
-            <div class="step-title">步骤 1/4：环境与目录权限自检</div>
-            <p>自动检测 Node.js 运行时（需 <code>&gt;= 20.x</code>）、根目录写权限与素材目录写权限。</p>
+            <div class="step-title">环境与目录权限自检</div>
+            <p>校验 Node.js 版本（<code>&gt;= 20</code>）、根目录及 <code>uploads/</code> 写权限。</p>
           </div>
           <div class="step-item">
             <div class="step-bullet">2</div>
-            <div class="step-title">步骤 2/4：配置 PostgreSQL 数据库</div>
-            <p>输入主机（<code>127.0.0.1</code>）、端口（<code>5432</code>）、账号、密码与库名（如 <code>qilingcps</code>），支持自动建库。</p>
+            <div class="step-title">连接 PostgreSQL 数据库</div>
+            <p>填写数据库主机、端口（<code>5432</code>）、账号密码与库名；支持自动创建目标库并测试连通性。</p>
           </div>
           <div class="step-item">
             <div class="step-bullet">3</div>
-            <div class="step-title">步骤 3/4：设置超级管理员与默认存储</div>
-            <p>填写超级管理员账号密码；默认存储推荐选「本地服务器磁盘存储」，之后可在后台热切换云存储。</p>
+            <div class="step-title">初始化超级管理员与默认存储</div>
+            <p>设置平台超管账号密码与默认存储方式（建议先选本地磁盘，后续可在后台切换 OSS / COS）。</p>
           </div>
           <div class="step-item">
             <div class="step-bullet">4</div>
-            <div class="step-title">步骤 4/4：自动建表与锁定安装</div>
-            <p>实时输出全部迁移 SQL 与种子数据执行进度，自动生成 <code>.env</code> 与 <code>install.lock</code>。</p>
+            <div class="step-title">自动迁移建表与生成锁文件</div>
+            <p>通过 SSE 实时执行 <code>deploy/migrations</code> 与种子数据，自动写入 <code>.env</code> 与 <code>.install.lock</code>。</p>
           </div>
         </div>
       </section>
 
-      <!-- 7. 对象存储中心配置 -->
-      <section id="storage-guide">
+      <!-- 7. 系统设置全景 -->
+      <section id="system-settings">
         <h2>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
-          对象存储中心配置 (BYOS)
+          <svg class="sec-ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.79 1.02 1.43 1.09H21a2 2 0 1 1 0 4h-.09c-.64.07-1.17.49-1.51 1Z"/></svg>
+          系统设置全景 (平台级 &amp; 站点级)
         </h2>
-        <p>登录管理后台后，进入 <strong>【系统设置】-&gt;【对象存储中心】</strong> 进行配置与连通性测试：</p>
+        <p>登录管理后台进入 <strong>【系统设置】</strong>，超管可统一管理以下 9 大核心模块：</p>
 
-        <div class="tab-container">
-          <div class="tab-nav">
-            <button type="button" class="tab-btn active" onclick="switchTab(this, 'storage', 'local')">1. 本地磁盘存储 (默认)</button>
-            <button type="button" class="tab-btn" onclick="switchTab(this, 'storage', 'aliyun')">2. 阿里云 OSS</button>
-            <button type="button" class="tab-btn" onclick="switchTab(this, 'storage', 'tencent')">3. 腾讯云 COS</button>
-            <button type="button" class="tab-btn" onclick="switchTab(this, 'storage', 'byos')">4. 租户自带存储 (BYOS)</button>
-          </div>
-
-          <div id="storage-local" class="tab-content active">
-            <div class="callout success">
-              <div class="callout-title">零成本 · 静态直出</div>
-              图片与海报保存在服务器的 <code>/data/wwwroot/tao/uploads/</code> 目录，由 Nginx <code>/uploads/</code> 静态直出，不消耗云存储流量费。
-            </div>
-          </div>
-
-          <div id="storage-aliyun" class="tab-content">
-            <p>内置原生 <code>ali-oss</code> SDK，需填写以下参数：</p>
-            <ul>
-              <li><strong>AccessKey ID / Secret</strong>：阿里云 RAM 子账号密钥（需具备 OSS 读写权限）。</li>
-              <li><strong>Bucket 存储空间</strong>：例如 <code>qiling-cps-storage</code>。</li>
-              <li><strong>地域 Region</strong>：例如 <code>oss-cn-hangzhou</code>。</li>
-              <li><strong>自定义 CDN 域名（选填）</strong>：配置后外链将走自定义加速域名。</li>
-            </ul>
-          </div>
-
-          <div id="storage-tencent" class="tab-content">
-            <p>内置原生 <code>cos-nodejs-sdk-v5</code> SDK，需填写以下参数：</p>
-            <ul>
-              <li><strong>SecretId / SecretKey</strong>：腾讯云 CAM 控制台 API 密钥。</li>
-              <li><strong>Bucket 存储桶</strong>：支持纯名称或带 AppID 后缀全名，系统自动规范化拼接。</li>
-              <li><strong>所属地域 Region</strong>：例如 <code>ap-guangzhou</code>、<code>ap-shanghai</code>。</li>
-              <li><strong>开发者 AppID</strong>：腾讯云数字 AppID（如 <code>1250000000</code>）。</li>
-            </ul>
-          </div>
-
-          <div id="storage-byos" class="tab-content">
-            <div class="callout info">
-              <div class="callout-title">租户自带存储 (Bring Your Own Storage)</div>
-              在 <strong>【站点管理】-&gt;【站点列表】-&gt; 编辑站点 -&gt;【存储配置】</strong> 中，允许子站点绑定各自独立的 OSS 或 COS 存储桶，实现账单与素材资产隔离。
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- 8. 5 套行业视觉主题 -->
-      <section id="themes">
-        <h2>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
-          5 套全域行业视觉主题
-        </h2>
-        <p>系统内置 5 套商业视觉风格，支持在后台 <strong>【AI 装修】-&gt;【主题风格】</strong> 中按站点实时预览与一键下发：</p>
-
-        <div class="theme-preview-grid">
-          <div class="theme-card">
-            <div class="theme-swatch" style="background: #e1251b;"></div>
-            <div class="theme-name">中国红 (默认)</div>
-            <div class="theme-desc">电商大促 · 传统返利</div>
-          </div>
-          <div class="theme-card">
-            <div class="theme-swatch" style="background: #ff5000;"></div>
-            <div class="theme-name">活力橙</div>
-            <div class="theme-desc">爆款秒杀 · 吃喝玩乐</div>
-          </div>
-          <div class="theme-card">
-            <div class="theme-swatch" style="background: #722ed1;"></div>
-            <div class="theme-name">极光紫</div>
-            <div class="theme-desc">数码潮玩 · 会员特权</div>
-          </div>
-          <div class="theme-card">
-            <div class="theme-swatch" style="background: #1677ff;"></div>
-            <div class="theme-name">科技蓝</div>
-            <div class="theme-desc">出行住宿 · 企业福利</div>
-          </div>
-          <div class="theme-card">
-            <div class="theme-swatch" style="background: #00b578;"></div>
-            <div class="theme-name">翠竹绿</div>
-            <div class="theme-desc">生鲜健康 · 户外生活</div>
-          </div>
-        </div>
-      </section>
-
-      <!-- 9. 定时任务调度 -->
-      <section id="cron-jobs">
-        <h2>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-          自动化定时任务调度 (Crontab)
-        </h2>
-        <p>无需依赖云函数，支持 PM2 常驻 Worker 与 Linux 原生 Crontab 两种方式：</p>
-
-        <h3>方式一：PM2 内置常驻定时器</h3>
-        <div class="code-block-wrapper">
-          <div class="code-header">
-            <span>Bash</span>
-            <button type="button" class="copy-btn" onclick="copyCode(this)">复制命令</button>
-          </div>
-          <pre><code>pm2 start ecosystem.config.cjs --only qiling-cps-cron
-pm2 logs qiling-cps-cron</code></pre>
-        </div>
-
-        <h3>方式二：Linux 系统级 Crontab</h3>
-        <p>先运行 <code>node deploy/scripts/print-crontab.mjs</code> 生成带签名令牌的调度规则，再写入 <code>crontab -e</code>：</p>
-        <div class="code-block-wrapper">
-          <div class="code-header">
-            <span>Crontab</span>
-            <button type="button" class="copy-btn" onclick="copyCode(this)">复制规则</button>
-          </div>
-          <pre><code># 未支付超时订单自动关单、退券与回补库存 (每 5 分钟)
-*/5 * * * * curl -s -X POST "https://your-domain.com/api/jobs/ordersweep/cron?token=YOUR_TOKEN" > /dev/null 2>&1
-
-# 三方 CPS 平台增量订单同步 (每 30 分钟)
-*/30 * * * * curl -s -X POST "https://your-domain.com/api/jobs/ordersync/cron?token=YOUR_TOKEN" > /dev/null 2>&1
-
-# 每日签到领元宝提醒推送 (每天 09:00)
-0 9 * * * curl -s -X POST "https://your-domain.com/api/jobs/checkin-remind/cron?token=YOUR_TOKEN" > /dev/null 2>&1</code></pre>
-        </div>
-      </section>
-
-      <!-- 10. 多租户与多站点运营 -->
-      <section id="multi-tenancy">
-        <h2>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-          多租户与多站点运营指南
-        </h2>
-        <ol>
-          <li><strong>创建分站</strong>：进入后台【站点管理】-&gt;【创建站点】，设置站点名称、站长账号与独立域名。</li>
-          <li><strong>域名解析绑定</strong>：将分站域名解析至服务器公网 IP，并在 Nginx 的 <code>server_name</code> 中增加该域名。</li>
-          <li><strong>独立数据与结算</strong>：用户访问不同域名时自动匹配归属 <code>site_id</code>，独立加载装修方案、商品供给与分佣比例。</li>
-        </ol>
-      </section>
-
-      <!-- 11. 日常运维命令速查 -->
-      <section id="ops-commands">
-        <h2>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
-          常用运维命令速查
-        </h2>
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
-                <th>运维操作</th>
-                <th>命令语句</th>
+                <th>模块名称</th>
+                <th>作用域</th>
+                <th>主要配置内容</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <td><strong>查看服务运行状态</strong></td>
-                <td><code>pm2 status</code></td>
+                <td><strong>供应商凭据</strong></td>
+                <td>按站点 (<code>site_id</code>)</td>
+                <td>好京客 / 蚂蚁星球 <code>apikey</code>、微信小程序 <code>appid/secret</code>、微信支付商户号与证书，严格不落平台 <code>.env</code></td>
               </tr>
               <tr>
-                <td><strong>查看后端实时日志</strong></td>
-                <td><code>pm2 logs qiling-cps-api</code> 或 <code>pm2 logs --lines 100</code></td>
+                <td><strong>对象存储</strong></td>
+                <td>平台 + BYOS</td>
+                <td>本地磁盘、阿里云 OSS、腾讯云 COS 接入与在线探针测试</td>
               </tr>
               <tr>
-                <td><strong>热重载后端服务</strong></td>
-                <td><code>pm2 reload qiling-cps-api</code></td>
+                <td><strong>Redis 缓存</strong></td>
+                <td>平台级</td>
+                <td>独立 <code>db 1</code> 与 <code>ql_cps:</code> 前缀隔离、实时延迟监控、热重载与安全清缓存</td>
               </tr>
               <tr>
-                <td><strong>重启整个应用套件</strong></td>
-                <td><code>pm2 restart ecosystem.config.cjs</code></td>
+                <td><strong>数据库运维</strong></td>
+                <td>平台级</td>
+                <td>PostgreSQL 连接状态、表体积统计、运行指标只读监控</td>
               </tr>
               <tr>
-                <td><strong>重载 Nginx 配置</strong></td>
-                <td><code>nginx -t &amp;&amp; nginx -s reload</code></td>
+                <td><strong>AI 大模型</strong></td>
+                <td>平台级</td>
+                <td>配置兼容 OpenAI / 混元协议的 API Key 与模型，用于 AI 智能装修、换肤与导购对话</td>
               </tr>
               <tr>
-                <td><strong>备份 PostgreSQL 数据库</strong></td>
-                <td><code>pg_dump -U postgres -d qilingcps -F c -f /data/db_backup_$(date +%F).dump</code></td>
+                <td><strong>企业微信客服</strong></td>
+                <td>按站点 (<code>site_id</code>)</td>
+                <td>各子站点独立绑定企业 ID (<code>kf_corp_id</code>) 与客服链接 (<code>kf_url</code>)</td>
               </tr>
               <tr>
-                <td><strong>重置系统安装状态</strong></td>
-                <td><code>rm -f /data/wwwroot/tao/install.lock</code>，清空库后访问 <code>/install</code></td>
+                <td><strong>角色权限 (RBAC)</strong></td>
+                <td>平台级</td>
+                <td>平台超管与站点管理员菜单/操作权限矩阵</td>
+              </tr>
+              <tr>
+                <td><strong>管理员账号</strong></td>
+                <td>平台 + 站点</td>
+                <td>新增/禁用后台账号、绑定授权站点、强制首次改密</td>
+              </tr>
+              <tr>
+                <td><strong>操作日志</strong></td>
+                <td>平台级</td>
+                <td>全链路写操作审计追踪（<code>admin_audit_log</code>）</td>
               </tr>
             </tbody>
           </table>
         </div>
       </section>
 
-      <!-- 12. 常见问题排错 FAQ -->
+      <!-- 8. Redis 缓存 -->
+      <section id="redis-cache">
+        <h2>
+          <svg class="sec-ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+          Redis 高速缓存与隔离机制
+        </h2>
+        <p>用于缓存商品列表、商品详情及搜索热词，减少上游 API 消耗并提升 C 端并发响应速度。</p>
+        <ul>
+          <li><strong>物理隔离防碰撞</strong>：默认连接 <code>db 1</code> 并强制追加前缀 <code>ql_cps:</code>；若同服务器运行着 WordPress（默认占用 <code>db 0</code>），两者数据完全隔离。</li>
+          <li><strong>安全清空策略</strong>：后台点击「清空系统业务缓存」时，仅通过 <code>SCAN</code> + <code>UNLINK</code> 清理 <code>ql_cps:*</code> 前缀键，绝不执行 <code>FLUSHDB</code>。</li>
+          <li><strong>平滑容灾降级</strong>：未开启或 Redis 故障时自动降级为进程内 LRU 内存缓存（上限 1000 条），业务接口零中断；后台异常横幅会直接展示具体错误信息（如 <code>ECONNREFUSED</code> / <code>NOAUTH</code>）。</li>
+        </ul>
+      </section>
+
+      <!-- 9. 对象存储 -->
+      <section id="storage-guide">
+        <h2>
+          <svg class="sec-ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>
+          对象存储中心 (OSS / COS / BYOS)
+        </h2>
+        <div class="tab-container">
+          <div class="tab-nav">
+            <button type="button" class="tab-btn active" onclick="switchTab(this, 'storage', 'local')">本地磁盘存储</button>
+            <button type="button" class="tab-btn" onclick="switchTab(this, 'storage', 'aliyun')">阿里云 OSS</button>
+            <button type="button" class="tab-btn" onclick="switchTab(this, 'storage', 'tencent')">腾讯云 COS</button>
+            <button type="button" class="tab-btn" onclick="switchTab(this, 'storage', 'byos')">租户自带存储 (BYOS)</button>
+          </div>
+          <div id="storage-local" class="tab-content active">
+            <p>默认启用，上传素材直接落盘在 <code>/data/wwwroot/qilingcps/uploads/</code>，由 Nginx <code>location /uploads/</code> 静态直出，零云存储费用。</p>
+          </div>
+          <div id="storage-aliyun" class="tab-content">
+            <ul>
+              <li>内置 <code>ali-oss</code> SDK，填写 RAM AccessKey ID / Secret、Bucket 名称、Region（如 <code>oss-cn-hangzhou</code>）。</li>
+              <li>支持选填自定义 CDN 加速域名（如 <code>https://img.your-domain.com</code>），保存前可点「测试存储连通性」探针验证。</li>
+            </ul>
+          </div>
+          <div id="storage-tencent" class="tab-content">
+            <ul>
+              <li>内置 <code>cos-nodejs-sdk-v5</code> SDK，填写 CAM SecretId / SecretKey、Bucket 名称、所属地域（如 <code>ap-guangzhou</code>）及开发者 AppID。</li>
+              <li>自动兼容带或不带 AppID 后缀的 Bucket 名称，防止重复拼接。</li>
+            </ul>
+          </div>
+          <div id="storage-byos" class="tab-content">
+            <p>在 <strong>【站点管理】→【编辑站点】→【存储配置】</strong> 中，可为特定子站点独立绑定站长自己的 OSS/COS 存储桶，实现租户素材与账单隔离。</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 10. 主题系统 -->
+      <section id="themes">
+        <h2>
+          <svg class="sec-ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="13.5" cy="6.5" r=".5"/><circle cx="17.5" cy="10.5" r=".5"/><circle cx="8.5" cy="7.5" r=".5"/><circle cx="6.5" cy="12.5" r=".5"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
+          可视化装修与 5 套行业主题
+        </h2>
+        <p>后台 <strong>【AI 装修】</strong> 支持可视化拖拽 47+ 业务组件与一键实时换肤，通过 Schema 协议同步下发至 H5 与微信小程序端：</p>
+
+        <div class="theme-grid">
+          <div class="theme-card">
+            <div class="theme-dot" style="background: #ff0036;"></div>
+            <div class="theme-name">中国红 (默认)</div>
+            <div class="theme-code">red · #ff0036</div>
+            <div class="theme-desc">电商大促、返利优惠券、年货节高转化</div>
+          </div>
+          <div class="theme-card">
+            <div class="theme-dot" style="background: #ff6000;"></div>
+            <div class="theme-name">活力橙</div>
+            <div class="theme-code">orange · #ff6000</div>
+            <div class="theme-desc">爆款秒杀、吃喝玩乐、年轻化抢购</div>
+          </div>
+          <div class="theme-card">
+            <div class="theme-dot" style="background: #722ed1;"></div>
+            <div class="theme-name">极光紫</div>
+            <div class="theme-code">purple · #722ed1</div>
+            <div class="theme-desc">数码潮玩、黑卡会员、品质轻奢</div>
+          </div>
+          <div class="theme-card">
+            <div class="theme-dot" style="background: #1677ff;"></div>
+            <div class="theme-name">科技蓝</div>
+            <div class="theme-code">blue · #1677ff</div>
+            <div class="theme-desc">生活出行、企业福利、权益缴费</div>
+          </div>
+          <div class="theme-card">
+            <div class="theme-dot" style="background: #00b578;"></div>
+            <div class="theme-name">翠竹绿</div>
+            <div class="theme-code">green · #00b578</div>
+            <div class="theme-desc">生鲜果蔬、健康低碳、户外生态</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 11. 微信小程序打包 -->
+      <section id="miniprogram">
+        <h2>
+          <svg class="sec-ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+          微信小程序构建与多站点发布
+        </h2>
+        <p>小程序源码位于 <code>apps/mini/</code>，支持通过构建脚本按不同子站点生成专属 AppID 与 TabBar 图标资源：</p>
+        <div class="code-block-wrapper">
+          <div class="code-header">
+            <span>构建微信小程序产物</span>
+            <button type="button" class="copy-btn" onclick="copyCode(this)">复制命令</button>
+          </div>
+          <pre><code># 在根目录执行小程序端编译
+npm run build:mini
+# 编译产物位于 apps/mini/dist/build/mp-weixin，使用微信开发者工具导入上传即可</code></pre>
+        </div>
+        <p>多站点场景可参考 <code>apps/mini/sites/README.md</code> 及 <code>apps/mini/scripts/</code> 下的站点注入脚本。</p>
+      </section>
+
+      <!-- 12. 定时任务 -->
+      <section id="cron-jobs">
+        <h2>
+          <svg class="sec-ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          定时任务调度
+        </h2>
+        <p>内置三大核心任务：每 5 分钟未支付超时关单回补库存（<code>ordersweep</code>）、每 30 分钟三方订单同步（<code>ordersync</code>）、每日 09:00 签到提醒（<code>checkin-remind</code>）。</p>
+        <div class="code-block-wrapper">
+          <div class="code-header">
+            <span>方式一：PM2 常驻进程 / 方式二：Linux Crontab</span>
+            <button type="button" class="copy-btn" onclick="copyCode(this)">复制命令</button>
+          </div>
+          <pre><code># 方式一（推荐）：ecosystem.config.cjs 已包含 qiling-cps-cron
+pm2 start ecosystem.config.cjs --only qiling-cps-cron
+pm2 logs qiling-cps-cron
+
+# 方式二：生成服务器专属 Crontab 规则后粘贴至 crontab -e
+node deploy/scripts/print-crontab.mjs</code></pre>
+        </div>
+      </section>
+
+      <!-- 13. 多租户 -->
+      <section id="multi-tenancy">
+        <h2>
+          <svg class="sec-ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          多租户与多站点运营
+        </h2>
+        <ol>
+          <li><strong>开设分站</strong>：超管进入 <strong>【站点管理】→【站点列表】→【创建站点】</strong>，设置站长账号、独立域名或子域名。</li>
+          <li><strong>域名绑定</strong>：将子站点域名解析至同一台服务器公网 IP，并在 Nginx <code>server_name</code> 中加入该域名。</li>
+          <li><strong>动态路由隔离</strong>：系统按请求 <code>Host</code> 毫秒级识别归属 <code>site_id</code>，自动下发独立商品凭据、装修配置与多级分销佣金比例。</li>
+        </ol>
+      </section>
+
+      <!-- 14. GitHub 源码打包 -->
+      <section id="source-packaging">
+        <h2>
+          <svg class="sec-ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+          GitHub 源码打包与发布 (qilingcps)
+        </h2>
+        <p>
+          本项目在 GitHub 的开源仓库名称为 <code>qilingcps</code>，源码压缩包统一命名为 <code>qilingcps.zip</code>（注意与服务器生产部署包 <code>qilingcps-deploy.zip</code> 区分）。打包开源源码时，只收录源代码、迁移脚本和工程配置。
+        </p>
+
+        <h3>必须打包进 qilingcps 的目录与文件</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>目录 / 文件</th>
+                <th>说明</th>
+                <th>打包范围与过滤规则</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>apps/</code></td>
+                <td>管理后台、H5、小程序、门户全部前端源码</td>
+                <td>保留源码；排除 <code>dist/</code>、<code>unpackage/</code>、<code>node_modules/</code>、<code>vite.config.js.timestamp-*</code></td>
+              </tr>
+              <tr>
+                <td><code>packages/</code></td>
+                <td>Monorepo 共享包与渲染器源码</td>
+                <td>保留源码；排除 <code>node_modules/</code>、<code>dist/</code></td>
+              </tr>
+              <tr>
+                <td><code>server/</code></td>
+                <td>后端 API 与定时任务源码</td>
+                <td>保留 <code>src/</code>、<code>package.json</code>、<code>tsconfig.json</code>、<code>Dockerfile</code>；排除 <code>dist/</code>、<code>node_modules/</code>、<code>assets/</code></td>
+              </tr>
+              <tr>
+                <td><code>deploy/</code></td>
+                <td>数据库迁移 SQL、种子与运维脚本</td>
+                <td>保留 <code>migrations/</code>、<code>seed/</code>、<code>scripts/</code>、<code>nginx/</code>、<code>functions/</code>；排除 <code>.pgdata-*/</code></td>
+              </tr>
+              <tr>
+                <td><code>docs/</code></td>
+                <td>在线文档与架构说明</td>
+                <td>保留 <code>docs/index.html</code> 等说明文档</td>
+              </tr>
+              <tr>
+                <td><strong>根目录工程文件</strong></td>
+                <td>依赖锁、容器与环境模板</td>
+                <td>必含 <code>package.json</code>、<code>package-lock.json</code>、<code>tsconfig.base.json</code>、<code>ecosystem.config.cjs</code>、<code>docker-compose.yml</code>、<code>cloudbaserc.json</code>、<code>.env.example</code>、<code>.gitignore</code>、<code>README.md</code>、<code>LICENSE</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout warn">
+          <div class="callout-head">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            严禁上传到 GitHub 的文件与目录
+          </div>
+          <ul>
+            <li><strong>密钥与本地环境</strong>：<code>.env</code>、<code>.env.local</code>、<code>.env.production</code>（仅留 <code>.env.example</code>）、<code>.install.lock</code>、<code>*.pem</code> / <code>*.p12</code> / <code>*.pfx</code>、个人域名 Nginx 配置</li>
+            <li><strong>业务素材与日志</strong>：<code>uploads/</code>、<code>*.log</code>、<code>deploy/.pgdata-*/</code></li>
+            <li><strong>依赖与编译包</strong>：所有 <code>node_modules/</code>、<code>dist/</code>、<code>unpackage/</code>、<code>server/assets/</code>、<code>qilingcps-deploy.zip</code>、<code>.git/</code>（打 zip 时排除）</li>
+          </ul>
+        </div>
+
+        <div class="tab-container">
+          <div class="tab-nav">
+            <button type="button" class="tab-btn active" onclick="switchTab(this, 'srcpack', 'git')">Git 推送 / git archive</button>
+            <button type="button" class="tab-btn" onclick="switchTab(this, 'srcpack', 'win')">Windows PowerShell 打包</button>
+            <button type="button" class="tab-btn" onclick="switchTab(this, 'srcpack', 'linux')">Linux / macOS zip 打包</button>
+          </div>
+
+          <div id="srcpack-git" class="tab-content active">
+            <div class="code-block-wrapper">
+              <div class="code-header">
+                <span>Git Bash</span>
+                <button type="button" class="copy-btn" onclick="copyCode(this)">复制命令</button>
+              </div>
+              <pre><code># 1. 检查待提交列表（确认无 .env / *.pem / uploads / node_modules）
+git status
+
+# 2. 提交并推送至 GitHub qilingcps 仓库
+git add .
+git commit -m "chore: release qilingcps source"
+git push origin main
+
+# 3. 导出干净的源码压缩包（自动遵循 .gitignore 并排除 .git）
+git archive --format=zip --prefix=qilingcps/ --output=qilingcps.zip HEAD</code></pre>
+            </div>
+          </div>
+
+          <div id="srcpack-win" class="tab-content">
+            <div class="code-block-wrapper">
+              <div class="code-header">
+                <span>PowerShell</span>
+                <button type="button" class="copy-btn" onclick="copyCode(this)">复制命令</button>
+              </div>
+              <pre><code>$stage = "qilingcps"
+Remove-Item $stage, "qilingcps.zip" -Recurse -Force -ErrorAction SilentlyContinue
+New-Item -ItemType Directory -Path $stage | Out-Null
+
+Copy-Item package.json, package-lock.json, tsconfig.base.json, ecosystem.config.cjs, `
+  docker-compose.yml, cloudbaserc.json, .env.example, .gitignore, README.md, LICENSE -Destination $stage
+
+foreach ($dir in @("apps", "packages", "server", "deploy", "docs")) {
+  robocopy $dir "$stage\$dir" /E /XD node_modules dist unpackage assets .pgdata-* .git `
+    /XF *.log *.pem *.p12 *.pfx .env .env.* vite.config.js.timestamp-* .DS_Store Thumbs.db | Out-Null
+}
+
+Compress-Archive -Path $stage -DestinationPath "qilingcps.zip" -Force
+Remove-Item $stage -Recurse -Force</code></pre>
+            </div>
+          </div>
+
+          <div id="srcpack-linux" class="tab-content">
+            <div class="code-block-wrapper">
+              <div class="code-header">
+                <span>Bash</span>
+                <button type="button" class="copy-btn" onclick="copyCode(this)">复制命令</button>
+              </div>
+              <pre><code>zip -r qilingcps.zip \
+  apps packages server deploy docs \
+  package.json package-lock.json tsconfig.base.json \
+  ecosystem.config.cjs docker-compose.yml cloudbaserc.json \
+  .env.example .gitignore README.md LICENSE \
+  -x "*/node_modules/*" "*/dist/*" "*/unpackage/*" \
+     "server/assets/*" "deploy/.pgdata-*/*" \
+     "apps/admin/vite.config.js.timestamp-*" \
+     "*.log" "*.pem" "*.p12" "*.pfx" "*.DS_Store"</code></pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 15. 运维命令 -->
+      <section id="ops-commands">
+        <h2>
+          <svg class="sec-ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+          日常运维命令速查
+        </h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>运维场景</th>
+                <th>命令</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>启动全套服务</td>
+                <td><code>pm2 start ecosystem.config.cjs</code></td>
+              </tr>
+              <tr>
+                <td>查看状态与实时日志</td>
+                <td><code>pm2 status</code> · <code>pm2 logs qiling-cps-api --lines 100</code></td>
+              </tr>
+              <tr>
+                <td>平滑重载后端</td>
+                <td><code>pm2 reload qiling-cps-api</code></td>
+              </tr>
+              <tr>
+                <td>校验并重载 Nginx</td>
+                <td><code>nginx -t &amp;&amp; nginx -s reload</code></td>
+              </tr>
+              <tr>
+                <td>备份 / 还原 PostgreSQL</td>
+                <td><code>pg_dump -U postgres -d fyt360 -F c -f backup.dump</code> · <code>pg_restore -U postgres -d fyt360 -c backup.dump</code></td>
+              </tr>
+              <tr>
+                <td>重置系统重新安装</td>
+                <td><code>rm -f /data/wwwroot/qilingcps/.install.lock /data/wwwroot/qilingcps/.env</code>，清空库后访问 <code>/install</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 16. FAQ -->
       <section id="troubleshooting">
         <h2>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-          常见问题与排错 (FAQ)
+          <svg class="sec-ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          常见问题排查 (FAQ)
         </h2>
 
         <div class="faq-item open">
           <button type="button" class="faq-question" onclick="toggleFaq(this)">
-            <span>Q1: 安装向导卡在「步骤 4/4：正在执行数据表结构迁移」不动？</span>
-            <svg class="faq-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg>
+            <span>Q1: 后台「Redis 高速缓存服务」显示连接异常 (降级运行) 怎么排查？</span>
+            <svg class="faq-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
           </button>
           <div class="faq-answer">
-            <strong>原因</strong>：Nginx 默认开启了 <code>proxy_buffering</code>，导致 SSE 进度事件被截留。<br/>
-            <strong>解决</strong>：在 Nginx 的 <code>location /install</code> 和 <code>location /api/</code> 块中加入 <code>proxy_buffering off;</code> 和 <code>proxy_cache off;</code>，保存后执行 <code>nginx -s reload</code> 并刷新页面重试。
+            首先确认后台页面上方诊断横幅给出的具体错误信息：<br />
+            1. <code>ECONNREFUSED 127.0.0.1:6379</code>：检查服务器是否已安装并启动 Redis 服务（<code>redis-cli ping</code>）；若后端运行在 Docker 容器内，Host 不能写 <code>127.0.0.1</code>，需改填宿主机内网 IP 或 Redis 容器服务名。<br />
+            2. <code>NOAUTH</code> / <code>WRONGPASS</code>：核对 Redis 连接密码，点击「测试连通性」通过后再点「保存并应用」。
           </div>
         </div>
 
         <div class="faq-item">
           <button type="button" class="faq-question" onclick="toggleFaq(this)">
-            <span>Q2: 对象存储连通测试报错或缺少 SDK？</span>
-            <svg class="faq-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg>
+            <span>Q2: 安装向导卡在「步骤 4/4：执行数据表迁移」不动？</span>
+            <svg class="faq-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
           </button>
           <div class="faq-answer">
-            请确认已在服务器根目录执行 <code>npm install --workspace=server --omit=dev</code> 安装了 <code>ali-oss</code> 与 <code>cos-nodejs-sdk-v5</code>，并在云控制台核对密钥与 Bucket 权限。
+            Nginx 开启缓冲会截留 SSE 实时流。确保 <code>location /install</code> 与 <code>location /api/</code> 中均包含 <code>proxy_buffering off;</code> 和 <code>proxy_cache off;</code>，重载 Nginx 后刷新重试。
           </div>
         </div>
 
         <div class="faq-item">
           <button type="button" class="faq-question" onclick="toggleFaq(this)">
-            <span>Q3: 访问管理后台 /admin/ 刷新页面报 404？</span>
-            <svg class="faq-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg>
+            <span>Q3: 访问管理后台 <code>/admin/</code> 或 <code>/h5/</code> 子路由刷新报 404？</span>
+            <svg class="faq-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
           </button>
           <div class="faq-answer">
-            Vue 3 管理后台使用 History 路由模式，请确保 Nginx <code>location /admin/</code> 中配置了 <code>try_files $uri $uri/ /admin/index.html;</code>。
+            Vue3 / uni-app H5 使用 History 路由模式，需在 Nginx 对应块中配置 <code>try_files $uri $uri/ /admin/index.html;</code>（H5 为 <code>/h5/index.html</code>）。
           </div>
         </div>
 
         <div class="faq-item">
           <button type="button" class="faq-question" onclick="toggleFaq(this)">
-            <span>Q4: 上传海报或商品大图提示 413 Request Entity Too Large？</span>
-            <svg class="faq-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg>
+            <span>Q4: 上传海报或商品大图提示 <code>413 Request Entity Too Large</code>？</span>
+            <svg class="faq-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
           </button>
           <div class="faq-answer">
-            在 Nginx 的 <code>server</code> 块中增加 <code>client_max_body_size 50M;</code> 并执行 <code>nginx -s reload</code>。
+            在 Nginx <code>server</code> 块中添加或调大 <code>client_max_body_size 50M;</code>，然后执行 <code>nginx -s reload</code>。
           </div>
         </div>
       </section>
 
-      <!-- 13. 开源协议与来源说明 -->
-      <section id="license">
-        <h2>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-          开源协议与来源说明
-        </h2>
-        <p>
-          本项目遵循 <strong>Apache License 2.0</strong> 开源协议发布，基于上游开源项目
-          <a class="inline-link" href="https://github.com/516600864/fyt360" target="_blank" rel="noopener">https://github.com/516600864/fyt360</a>
-          进行二次开发与独立私有化部署适配。
-        </p>
-        <ul>
-          <li><strong>保留权利与义务</strong>：二次分发或商用需保留根目录 <code>LICENSE</code> 与 <code>NOTICE</code> 中的版权与变更说明。</li>
-          <li><strong>合规声明</strong>：严禁用于任何非法欺诈、传销或违反各电商、社交开放平台规则的业务场景。</li>
-        </ul>
-      </section>
+      <div class="empty-search" id="emptySearch">
+        未找到匹配该关键词的文档章节，请尝试清空搜索词查看全部内容。
+      </div>
 
       <footer class="doc-footer">
-        <span>启灵CPS · 多租户全域流量变现 SaaS</span>
-        <span>Apache License 2.0 · 源于 <a class="inline-link" href="https://github.com/516600864/fyt360" target="_blank" rel="noopener">fyt360</a></span>
+        <span>qilingcps (启灵CPS) · Apache License 2.0</span>
+        <span>文档路径：<code>/docs</code> · 安装向导：<code>/install</code></span>
       </footer>
     </main>
   </div>
 
   <script>
-    // 移动端目录抽屉
-    const menuToggle = document.getElementById('menuToggle');
-    const sidebar = document.getElementById('sidebar');
-    if (menuToggle && sidebar) {
-      menuToggle.addEventListener('click', () => sidebar.classList.toggle('open'));
-      sidebar.querySelectorAll('a').forEach((a) => {
-        a.addEventListener('click', () => sidebar.classList.remove('open'));
-      });
-    }
-
-    // 复制代码功能
     function copyCode(btn) {
-      const codeWrapper = btn.closest('.code-block-wrapper');
-      const code = codeWrapper.querySelector('pre code').innerText;
-      navigator.clipboard.writeText(code).then(() => {
-        const originalText = btn.innerText;
+      const code = btn.closest('.code-block-wrapper').querySelector('pre code').innerText;
+      const done = () => {
+        const orig = btn.innerText;
         btn.innerText = '已复制';
-        btn.style.background = '#15803d';
-        btn.style.borderColor = '#15803d';
-        btn.style.color = '#fff';
+        btn.classList.add('copied');
         setTimeout(() => {
-          btn.innerText = originalText;
-          btn.style.background = '';
-          btn.style.borderColor = '';
-          btn.style.color = '';
+          btn.innerText = orig;
+          btn.classList.remove('copied');
         }, 1800);
-      });
+      };
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(code).then(done);
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = code;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); done(); } finally { document.body.removeChild(ta); }
+      }
     }
 
-    // 选项卡切换
-    function switchTab(triggerBtn, group, name) {
-      const container = triggerBtn.closest('.tab-container');
-      container.querySelectorAll('.tab-btn').forEach((btn) => btn.classList.remove('active'));
-      container.querySelectorAll('.tab-content').forEach((content) => content.classList.remove('active'));
-      triggerBtn.classList.add('active');
+    function switchTab(btn, group, name) {
+      const container = btn.closest('.tab-container');
+      container.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      container.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+      btn.classList.add('active');
       const target = document.getElementById(`${group}-${name}`);
       if (target) target.classList.add('active');
     }
 
-    // FAQ 折叠切换
-    function toggleFaq(header) {
-      const item = header.closest('.faq-item');
-      item.classList.toggle('open');
+    function toggleFaq(btn) {
+      btn.closest('.faq-item').classList.toggle('open');
     }
 
-    // 目录滚动联动
+    // 移动端侧栏抽屉
+    const menuToggle = document.getElementById('menuToggle');
+    const sidebar = document.getElementById('sidebar');
+    const backdrop = document.getElementById('sidebarBackdrop');
+
+    function closeMobileNav() {
+      sidebar.classList.remove('open');
+      backdrop.classList.remove('open');
+    }
+
+    menuToggle.addEventListener('click', () => {
+      const isOpen = sidebar.classList.toggle('open');
+      backdrop.classList.toggle('open', isOpen);
+    });
+    backdrop.addEventListener('click', closeMobileNav);
+
+    // 滚动高亮当前章节
     const navLinks = document.querySelectorAll('.nav-item a');
-    const sections = Array.from(navLinks)
-      .map((link) => document.getElementById(link.getAttribute('href').substring(1)))
-      .filter(Boolean);
+    const allSections = Array.from(navLinks).map(a => document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
+
+    navLinks.forEach(a => a.addEventListener('click', closeMobileNav));
 
     window.addEventListener('scroll', () => {
-      let current = sections[0] ? sections[0].id : '';
-      const scrollY = window.pageYOffset;
-      sections.forEach((section) => {
-        if (scrollY >= section.offsetTop - 110) {
-          current = section.id;
+      let current = allSections[0]?.id || '';
+      const y = window.scrollY + 110;
+      for (const sec of allSections) {
+        if (sec.style.display !== 'none' && sec.offsetTop <= y) {
+          current = sec.id;
         }
+      }
+      navLinks.forEach(a => {
+        a.classList.toggle('active', a.getAttribute('href') === `#${current}`);
       });
-      navLinks.forEach((link) => {
-        link.classList.toggle('active', link.getAttribute('href') === `#${current}`);
-      });
-    });
+    }, { passive: true });
 
-    // 搜索过滤（按章节过滤，带空态提示）
+    // 搜索过滤
     const searchInput = document.getElementById('searchInput');
-    const searchEmpty = document.getElementById('searchEmpty');
-    const allSections = document.querySelectorAll('main > section');
-
+    const emptySearch = document.getElementById('emptySearch');
     searchInput.addEventListener('input', (e) => {
-      const query = e.target.value.toLowerCase().trim();
+      const q = e.target.value.toLowerCase().trim();
       let visibleCount = 0;
-      allSections.forEach((section) => {
-        const matched = !query || section.innerText.toLowerCase().includes(query);
-        section.style.display = matched ? '' : 'none';
-        if (matched) visibleCount++;
+      document.querySelectorAll('main section').forEach(sec => {
+        const hit = !q || sec.innerText.toLowerCase().includes(q);
+        sec.style.display = hit ? '' : 'none';
+        if (hit) visibleCount++;
       });
-      searchEmpty.style.display = visibleCount === 0 ? 'block' : 'none';
+      emptySearch.style.display = visibleCount === 0 ? 'block' : 'none';
     });
   </script>
 </body>

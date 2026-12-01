@@ -32,6 +32,20 @@
       </div>
     </div>
 
+    <!-- 异常诊断横幅（仅在开启 Redis 但连接异常时显示具体原因） -->
+    <div v-if="status.enabled && !status.connected" class="error-banner" role="alert">
+      <div class="eb-title">
+        <span>Redis 连接失败，系统已自动降级为本地内存缓存</span>
+      </div>
+      <div class="eb-detail">
+        <span>目标地址：<code>{{ status.host }}:{{ status.port }}</code> (db {{ status.db }})</span>
+        <span v-if="status.lastError"> · 错误原因：<code>{{ status.lastError }}</code></span>
+      </div>
+      <div class="eb-hint">
+        排查建议：1) 确认服务器或容器内已安装并启动 Redis 服务；2) 若后端运行在 Docker 容器内，请勿填 <code>127.0.0.1</code>（应填宿主机内网 IP 或 Redis 容器服务名）；3) 核对端口、防火墙放行与连接密码后点击「测试连通性」。
+      </div>
+    </div>
+
     <!-- 运行指标与防冲突隔离卡片 -->
     <div class="status-grid">
       <div class="sg-card">
@@ -260,6 +274,7 @@ async function onTestConnection() {
         host: form.host,
         port: form.port,
         password: form.password || undefined,
+        useSavedPassword: !form.password && form.hasPassword,
         db: form.db,
       }),
     });
@@ -287,11 +302,22 @@ async function onSaveConfig() {
         keyPrefix: form.keyPrefix,
       }),
     });
-    ElMessage.success(res.message || 'Redis 缓存配置已保存');
-    if (res?.data?.status) {
-      status.value = res.data.status;
+    if (res?.status) {
+      status.value = res.status;
     }
-    await fetchConfig();
+    if (res?.config) {
+      form.hasPassword = Boolean(res.config.hasPassword);
+      form.password = '';
+    }
+    if (form.enabled && res?.status && !res.status.connected) {
+      ElMessage.warning(
+        `配置已保存，但 Redis 连接失败（已降级运行）：${res.status.lastError || '请检查主机、端口与密码'}`
+      );
+    } else if (form.enabled) {
+      ElMessage.success('Redis 缓存配置已保存并连接成功');
+    } else {
+      ElMessage.success('Redis 缓存已停用（已切换为内存兜底）');
+    }
   } catch (err) {
     ElMessage.error(err.message || '保存 Redis 配置失败');
   } finally {
@@ -314,7 +340,7 @@ async function onFlushCache() {
     );
     flushing.value = true;
     const res = await adminApi('/admin/cache/flush', { method: 'POST' });
-    ElMessage.success(res.message || '系统业务缓存已安全清空');
+    ElMessage.success(`系统业务缓存已安全清空，共释放 ${res?.deleted ?? 0} 个缓存键`);
     await fetchConfig();
   } catch (e) {
     if (e !== 'cancel') {
@@ -361,7 +387,6 @@ onMounted(() => {
   width: 44px;
   height: 44px;
   border-radius: 10px;
-  background: linear-content;
   background: #dc2626;
   color: #fff;
   display: flex;
@@ -436,6 +461,47 @@ onMounted(() => {
   align-items: center;
   gap: 10px;
   flex-wrap: wrap;
+}
+
+/* 连接异常诊断横幅 */
+.error-banner {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-left: 4px solid #dc2626;
+  border-radius: 10px;
+  padding: 12px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.eb-title {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #991b1b;
+}
+
+.eb-detail {
+  font-size: 12.5px;
+  color: #b91c1c;
+  line-height: 1.5;
+  word-break: break-all;
+}
+
+.eb-detail code,
+.eb-hint code {
+  background: rgba(220, 38, 38, 0.1);
+  color: #7f1d1d;
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-family: monospace;
+  font-size: 12px;
+}
+
+.eb-hint {
+  font-size: 12px;
+  color: #7f1d1d;
+  line-height: 1.55;
 }
 
 /* 4 大状态卡片 */

@@ -6,9 +6,9 @@ import { execSync } from 'node:child_process';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '../../');
 const releaseDir = path.join(rootDir, 'release-build');
-const zipFile = path.join(rootDir, 'fyt360-server-deploy.zip');
+const zipFile = path.join(rootDir, 'qilingcps-deploy.zip');
 
-console.log('[pack] 开始制作自建服务器生产轻量部署包...');
+console.log('[pack] 开始制作 qilingcps 服务器生产轻量部署包...');
 
 // 1. 清理旧目录
 if (fs.existsSync(releaseDir)) {
@@ -97,10 +97,10 @@ try {
  压缩包大小 : ${sizeMb} MB
 ================================================================
 使用指南：
-1. 只需要把这个 ${sizeMb} MB 的 zip 文件上传到服务器的 tao 目录并解压；
-2. 在服务器上运行: npm install --workspace=server
+1. 将 ${sizeMb} MB 的 qilingcps-deploy.zip 上传到服务器部署目录（如 /data/wwwroot/qilingcps）并解压；
+2. 在服务器上运行: npm install --workspace=server --omit=dev
 3. 运行: pm2 start ecosystem.config.cjs
-4. 打开 http://one.jingxialai.com/install 完成安装向导！
+4. 打开 https://your-domain.com/install 完成安装向导！
 `);
 } catch (e) {
   console.error('[pack] 压缩失败：', e.message);

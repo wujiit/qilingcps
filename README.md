@@ -1,4 +1,4 @@
-# 启灵CPS · 多租户全域流量变现 SaaS（私有化独立运行版）
+# qilingcps (启灵CPS) · 多租户全域流量变现 SaaS（私有化独立运行版）
 
 <p align="center">
   <img src="apps/portal/assets/logo.png" alt="启灵CPS Logo" width="120" height="120" onerror="this.style.display='none'"/>
@@ -10,23 +10,20 @@
 
 <p align="center">
   <a href="#-系统架构与核心特性">架构概述</a> •
-  <a href="#-项目目录结构与多端源码">目录结构</a> •
   <a href="#-环境依赖与前提条件">环境准备</a> •
   <a href="#-极速安装部署指南">快速安装</a> •
   <a href="#-对象存储中心配置byos">对象存储</a> •
   <a href="#-视觉风格系统5套主题">多套风格</a> •
   <a href="#-定时任务调度crontab">自动化任务</a> •
   <a href="#-多租户与多站点运营">多租户指南</a> •
+  <a href="#-源码打包与-github-发布指南-qilingcps">源码打包</a> •
   <a href="#-常用运维命令速查">常用运维</a> •
-  <a href="#-常见问题与故障排查">常见问题</a> •
-  <a href="#-开源协议与来源说明">开源协议</a>
+  <a href="#-常见问题与故障排查">常见问题</a>
 </p>
 
 ---
 
 ## 📖 系统定位
-
-> **开源来源声明**：本项目基于开源项目 **[fyt360](https://github.com/516600864/fyt360)**（[https://github.com/516600864/fyt360](https://github.com/516600864/fyt360)）进行二次开发与独立部署适配，依据原项目 **[Apache License 2.0](LICENSE)** 协议继续开源发布。
 
 **启灵CPS** 是一套面向全域流量商业化变现的企业级开源/私有化 SaaS 系统。系统彻底摆脱了传统第三方低代码和云托管平台的束缚，基于 **Node.js (TypeScript) + PostgreSQL + Vue3 (Element Plus) + uni-app (H5 / 微信小程序) + Nginx + PM2** 构建。
 
@@ -38,7 +35,7 @@
 
 ### 1. 技术栈全景
 - **服务端底层**: Node.js 20+ / Express / TypeScript / pg (原生连接池驱动，无重型 ORM 性能开销)
-- **底层数据库**: PostgreSQL 14+ (ACID 强事务保障、高效 JSONB 查询、并发锁支持)
+- **底层数据库**: PostgreSQL 16+ (推荐 18 / 19，ACID 强事务保障、高效 JSONB 查询、并发锁支持)
 - **管理中台 (Admin)**: Vue 3.4+ / Vite / Element Plus / 响应式中后台设计
 - **移动端 (H5 / 小程序)**: uni-app 跨端框架 / Vue 3 / Pinia / Canvas 海报生成
 - **运维与路由**: Nginx (反向代理、HTTP/2、Gzip、SSL、静态资源直出) + PM2 (多进程守护与热重启)
@@ -68,58 +65,6 @@
 
 ---
 
-## 📁 项目目录结构与多端源码
-
-本项目采用 npm Workspaces Monorepo 结构，详细说明另见 [docs/目录结构与多端开发说明.md](docs/目录结构与多端开发说明.md)。
-
-```text
-.
-├── apps/
-│   ├── mini/                 # 微信小程序前端源码（uni-app + Vue3，开发/打包主目录）
-│   │   ├── src/              # 页面、分包（pkg-goods / pkg-rights / pkg-user / pkg-mayi）、core 与样式
-│   │   ├── custom-tab-bar-src/ # 自定义毛玻璃底部导航源码
-│   │   ├── sites/            # 本地多站点构建配置（如 site-a/config.json）
-│   │   └── scripts/          # 图标生成、Tabbar、版本号与站点参数注入脚本
-│   ├── h5/                   # 移动端 H5 前端源码（uni-app + Vue3）
-│   ├── admin/                # PC 运营管理后台源码（Vue3 + Vite + Element Plus）
-│   └── portal/               # 官网门户与在线帮助文档静态页面
-├── packages/
-│   ├── renderer/             # H5 与小程序共用的 DIY 装修渲染器单源（sync.mjs 同步至各端）
-│   └── apps/                 # 同步桥接目录（由 packages/renderer/sync.mjs 维护）
-├── server/                   # Node.js + TypeScript 后端 API 与定时任务服务
-│   ├── src/                  # 路由、数据库客户端、定时任务、对象存储与安装向导源码
-│   ├── Dockerfile            # 服务端容器镜像定义
-│   └── package.json          # 服务端依赖清单
-├── deploy/
-│   ├── migrations/           # PostgreSQL 建表与增量迁移 SQL（001 ~ 047）
-│   ├── seed/                 # 初始化种子数据（会员等级、角色、品牌活动等）
-│   ├── nginx/                # Nginx 生产反向代理配置模板（qilingcps.conf）
-│   ├── functions/            # 云函数版定时触发器（可选）
-│   ├── scripts/              # 迁移、初始化、打包、部署与校验脚本
-│   └── crontab.example       # Linux Crontab 定时任务配置示例
-├── docs/                     # 目录说明、架构设计评审文档、Schema 草案与 UI 预览图
-├── .env.example              # 环境变量配置模板
-├── docker-compose.yml        # Docker 一键编排（PostgreSQL + API）
-├── ecosystem.config.cjs      # PM2 进程守护配置（API + Cron）
-└── package.json              # 根工作区配置与全端常用脚本
-```
-
-### 多端本地开发与编译命令
-
-在根目录执行 `npm install` 安装工作区依赖后，可按端分别开发或打包：
-
-| 端别 | 源码目录 | 开发 / 构建命令 | 产物输出目录 |
-| :--- | :--- | :--- | :--- |
-| **微信小程序前端** | `apps/mini/` | 开发：`npm run dev:mp-weixin -w apps/mini`<br>打包：`npm run build:mini` | `apps/mini/dist/build/mp-weixin/`（微信开发者工具导入此目录） |
-| **移动端 H5** | `apps/h5/` | 打包：`npm run build:h5` | `apps/h5/dist/build/h5/` |
-| **PC 管理后台** | `apps/admin/` | 开发：`npm run dev -w apps/admin`<br>打包：`npm run build:admin` | `apps/admin/dist/` |
-| **Node.js 后端** | `server/` | 开发：`npm run dev:server`<br>打包：`npm run build:server` | `server/dist/` |
-| **全量编译（后端+后台+H5）** | 根目录 | `npm run build:all` | 上述对应 `dist/` 目录 |
-
-> **微信小程序构建提示**：修改接口域名请编辑 `apps/mini/src/utils/request.js` 中的 `API_BASE`；多站点构建说明见 [apps/mini/sites/README.md](apps/mini/sites/README.md)。
-
----
-
 ## 🛠️ 环境依赖与前提条件
 
 在部署启灵CPS之前，请确保您的服务器满足以下基础环境：
@@ -133,69 +78,70 @@
 | 软件名称 | 版本要求 | 作用说明 |
 |:---|:---|:---|
 | **Node.js** | `>= 20.0.0` (推荐 v20.x 或 v22.x LTS) | 服务端后端引擎与运行时 |
-| **PostgreSQL** | `>= 14.0` (推荐 15 或 16) | 核心业务数据库 |
+| **PostgreSQL** | `>= 16.0` (推荐 18 / 19) | 核心业务数据库 |
+| **Redis** | `>= 6.0` (可选，强烈推荐) | 商品流与热词缓存加速（未启用时自动降级本地内存缓存） |
 | **Nginx** | `>= 1.20` | Web 反向代理、SSL 终端、静态文件加速 |
 | **PM2** | 最新稳定版 (`npm i -g pm2`) | Node.js 进程守护、负载均衡与自启 |
 | **Git & unzip** | 任意版本 | 源码拉取与部署包解压 |
 
 ### 3. 域名与端口准备
-- **域名解析**: 准备一个独立域名（如 `one.jingxialai.com`），添加 A 记录解析至服务器公网 IP。
+- **域名解析**: 准备一个独立域名（如 `your-domain.com`），添加 A 记录解析至服务器公网 IP。
 - **SSL 证书**: 免费 Let's Encrypt 证书或阿里云/腾讯云 SSL 证书（需准备 `.crt/.pem` 与 `.key` 文件）。
 - **安全组/防火墙开放端口**:
   - `80` (HTTP，重定向至 HTTPS)
   - `443` (HTTPS 正常对外服务)
   - `22` (SSH 远程运维)
-  - *(注: PostgreSQL 5432 与 Node.js 9000 仅供内部监听，严禁对公网开放)*
+  - *(注: PostgreSQL 5432、Redis 6379 与 Node.js 9000 仅供内部监听，严禁对公网开放)*
 
 ---
 
 ## 🚀 极速安装部署指南
 
-以生产服务器常见路径 `/data/wwwroot/tao` 为例进行全流程讲解。
+以生产服务器常见路径 `/data/wwwroot/qilingcps` 为例进行全流程讲解。
 
 ### 第一步：准备服务器运行目录并放置代码
 
 ```bash
 # 1. 创建网站部署目录
-mkdir -p /data/wwwroot/tao
-cd /data/wwwroot/tao
+mkdir -p /data/wwwroot/qilingcps
+cd /data/wwwroot/qilingcps
 
-# 2. 上传部署包 fyt360-server-deploy.zip 到该目录，并解压
-unzip -o fyt360-server-deploy.zip -d /data/wwwroot/tao
+# 2. 上传部署包 qilingcps-deploy.zip 到该目录并解压
+unzip -o qilingcps-deploy.zip -d /data/wwwroot/qilingcps
 
 # 3. 确保 uploads 目录存在并具备读写权限（若使用宝塔/OneinStack 请赋权 www）
-mkdir -p /data/wwwroot/tao/uploads
-chmod -R 755 /data/wwwroot/tao
-chown -R www:www /data/wwwroot/tao    # 宝塔或标准 Nginx 环境推荐
+mkdir -p /data/wwwroot/qilingcps/uploads
+chmod -R 755 /data/wwwroot/qilingcps
+chown -R www:www /data/wwwroot/qilingcps    # 若 Nginx 使用 nginx 用户请改为 nginx:nginx
 ```
 
 ### 第二步：安装 Node.js 生产运行依赖
 
 ```bash
-cd /data/wwwroot/tao
+cd /data/wwwroot/qilingcps
 
-# 安装生产核心依赖（含 ali-oss, cos-nodejs-sdk-v5, pg 等）
+# 安装生产核心依赖（含 ali-oss, cos-nodejs-sdk-v5, ioredis, pg 等）
 npm install --workspace=server --omit=dev
 ```
 
 ### 第三步：配置 Nginx 反向代理与前端静态路由
 
-创建 Nginx 虚拟主机配置文件（例如 `/etc/nginx/conf.d/qiling_cps.conf` 或在宝塔后台添加站点）：
+创建 Nginx 虚拟主机配置文件（例如 `/etc/nginx/conf.d/qilingcps.conf` 或在宝塔后台添加站点）：
 
 ```nginx
 # ==============================================================
-# 启灵CPS · 生产环境 Nginx 配置示例
-# 域名: one.jingxialai.com
-# 根目录: /data/wwwroot/tao
+# qilingcps (启灵CPS) · 生产环境 Nginx 配置示例
+# 域名: your-domain.com
+# 根目录: /data/wwwroot/qilingcps
 # ==============================================================
 
 # 1. HTTP 80 端口服务：全站强制跳转 HTTPS
 server {
     listen 80;
-    server_name one.jingxialai.com;
+    server_name your-domain.com;
 
     location ^~ /.well-known/acme-challenge/ {
-        root /data/wwwroot/tao;
+        root /data/wwwroot/qilingcps;
         try_files $uri =404;
     }
 
@@ -207,13 +153,13 @@ server {
 # 2. HTTPS 443 端口核心业务配置
 server {
     listen 443 ssl http2;
-    server_name one.jingxialai.com;
-    root /data/wwwroot/tao/apps/portal;
+    server_name your-domain.com;
+    root /data/wwwroot/qilingcps/apps/portal;
     index index.html index.htm;
 
     # SSL 证书配置（根据您的实际证书路径修改）
-    ssl_certificate /etc/letsencrypt/live/one.jingxialai.com/fullchain.pem;
-    ssl_certificate_key /etc/letsencrypt/live/one.jingxialai.com/privkey.pem;
+    ssl_certificate /etc/letsencrypt/live/your-domain.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/your-domain.com/privkey.pem;
 
     ssl_protocols TLSv1.2 TLSv1.3;
     ssl_ciphers HIGH:!aNULL:!MD5;
@@ -231,28 +177,28 @@ server {
     # ---------------- 静态资源路由映射 ----------------
     # A. 官方门户首页
     location / {
-        root /data/wwwroot/tao/apps/portal;
+        root /data/wwwroot/qilingcps/apps/portal;
         index index.html;
         try_files $uri $uri/ /index.html;
     }
 
     # B. 管理后台 (Vue3 SPA)
     location /admin/ {
-        alias /data/wwwroot/tao/apps/admin/dist/;
+        alias /data/wwwroot/qilingcps/apps/admin/dist/;
         index index.html;
         try_files $uri $uri/ /admin/index.html;
     }
 
     # C. 移动端 H5 商城
     location /h5/ {
-        alias /data/wwwroot/tao/apps/h5/dist/build/h5/;
+        alias /data/wwwroot/qilingcps/apps/h5/dist/build/h5/;
         index index.html;
         try_files $uri $uri/ /h5/index.html;
     }
 
     # D. 本地磁盘图片素材 (Nginx 静态直出)
     location /uploads/ {
-        alias /data/wwwroot/tao/uploads/;
+        alias /data/wwwroot/qilingcps/uploads/;
         expires 30d;
         add_header Cache-Control "public, no-transform";
         access_log off;
@@ -260,7 +206,7 @@ server {
 
     # 兼容历史媒体代理路径
     location /api/media/ {
-        alias /data/wwwroot/tao/uploads/;
+        alias /data/wwwroot/qilingcps/uploads/;
         expires 30d;
     }
 
@@ -327,7 +273,7 @@ nginx -t && nginx -s reload
 在初次安装前，系统根目录下没有 `.env` 和 `.install.lock`，启动后端服务会自动进入 **安装引导守卫模式**：
 
 ```bash
-cd /data/wwwroot/tao
+cd /data/wwwroot/qilingcps
 
 # 使用 PM2 启动 API 服务
 pm2 start ecosystem.config.cjs
@@ -345,7 +291,19 @@ pm2 status
 ### 第五步：在浏览器中打开 Web 一键安装向导
 
 打开浏览器访问您的域名安装入口：
-`https://你的域名/install`（例如：`https://one.jingxialai.com/install`）
+`https://your-domain.com/install`
+
+---
+
+### 可选方式：Docker Compose 部署
+
+源码根目录提供了 `docker-compose.yml`（包含 `postgres:18-alpine` 与 `api` 容器）：
+```bash
+cp .env.example .env
+# 编辑 .env 填写 JWT_SECRET、ADMIN_INIT_PASSWORD 等核心配置
+docker compose up -d --build
+```
+> 若容器部署下在后台启用 Redis 缓存，Host **请勿填写 `127.0.0.1`**，应填写宿主机内网 IP 或同一 Docker 网络内的 Redis 服务名。
 
 向导分为 4 个清晰步骤：
 1. **步骤 1/4【环境自检】**: 自动检测 Node.js 版本（>= 20.x）、根目录写权限、素材目录写权限。点击「下一步」。
@@ -438,20 +396,28 @@ pm2 logs qiling-cps-cron
 ### 方式二：Linux 系统原生 Crontab（高可靠物理调度）
 运行辅助脚本打印专属于您站点的 crontab 语句：
 ```bash
-cd /data/wwwroot/tao
+cd /data/wwwroot/qilingcps
 node deploy/scripts/print-crontab.mjs
 ```
 将输出的内容添加到服务器 `crontab -e` 中即可：
 ```cron
 # 启灵CPS 订单关单扫描 (每 5 分钟)
-*/5 * * * * curl -s -X POST "https://one.jingxialai.com/api/jobs/ordersweep/cron?token=YOUR_TOKEN" > /dev/null 2>&1
+*/5 * * * * curl -s -X POST "https://your-domain.com/api/jobs/ordersweep/cron?token=YOUR_TOKEN" > /dev/null 2>&1
 
 # 启灵CPS 订单状态增量同步 (每 30 分钟)
-*/30 * * * * curl -s -X POST "https://one.jingxialai.com/api/jobs/ordersync/cron?token=YOUR_TOKEN" > /dev/null 2>&1
+*/30 * * * * curl -s -X POST "https://your-domain.com/api/jobs/ordersync/cron?token=YOUR_TOKEN" > /dev/null 2>&1
 
 # 启灵CPS 每日早晨签到提醒 (每天 09:00)
-0 9 * * * curl -s -X POST "https://one.jingxialai.com/api/jobs/checkin-remind/cron?token=YOUR_TOKEN" > /dev/null 2>&1
+0 9 * * * curl -s -X POST "https://your-domain.com/api/jobs/checkin-remind/cron?token=YOUR_TOKEN" > /dev/null 2>&1
 ```
+
+---
+
+## ⚡ Redis 缓存、AI 大模型与微信小程序构建
+
+- **Redis 高速缓存服务**：在后台 **【系统设置】->【Redis 缓存】** 配置；默认连接 `db 1` 与前缀 `ql_cps:`，与同机 WordPress（`db 0`）物理隔离，未启用或异常时自动平滑降级为进程内存缓存。
+- **AI 大模型与数据库运维**：后台 **【系统设置】** 同时提供平台级 **AI 大模型**（LLM 智能装修与导购）、**数据库运维监控**、**企业微信客服**（按站点隔离）、**RBAC 角色权限**与**操作审计日志**。
+- **微信小程序打包**：在根目录执行 `npm run build:mini` 即可在 `apps/mini/dist/build/mp-weixin` 生成小程序包（多站点注入脚本位于 `apps/mini/scripts/`）。
 
 ---
 
@@ -468,6 +434,87 @@ node deploy/scripts/print-crontab.mjs
 
 ---
 
+## 📦 源码打包与 GitHub 发布指南 (qilingcps)
+
+本项目在 GitHub 的开源仓库名称为 **`qilingcps`**，对应源码压缩包命名为 **`qilingcps.zip`**；请与服务器生产部署包（`npm run build:all && npm run pack` 生成的 `qilingcps-deploy.zip`）区分开：
+
+- **发布源码到 GitHub (`qilingcps.zip`)**：只打包各端源代码、数据库迁移脚本和工程配置，**严禁把 `.env`、证书私钥、`uploads/` 素材、`node_modules/` 和编译产物传到 GitHub**。
+
+### 1. 发布源码到 GitHub：必须打包的目录与文件
+
+| 目录 / 文件 | 用途说明 | 打包范围与注意事项 |
+|:---|:---|:---|
+| `apps/` | 全端前端源码 | 保留 `admin/`（管理后台）、`h5/`（H5 端）、`mini/`（微信小程序端）、`portal/`（门户页）；**排除**各端下的 `dist/`、`unpackage/`、`node_modules/` 及 `vite.config.js.timestamp-*` |
+| `packages/` | Monorepo 共享包源码 | 保留 `packages/apps/`、`packages/renderer/` 等全部源码；**排除** `node_modules/`、`dist/` |
+| `server/` | 后端 API 与定时任务源码 | 保留 `src/`、`package.json`、`tsconfig.json`、`Dockerfile`；**排除** `dist/`、`node_modules/`、`assets/` |
+| `deploy/` | 数据库迁移与运维脚本 | 保留 `migrations/`、`seed/`、`scripts/`、`nginx/`、`functions/`、`mp-verify/`、`crontab.example`；**排除** `deploy/.pgdata-*/` |
+| `docs/` | 部署文档与架构说明 | 保留 `docs/index.html` 与相关文档 |
+| **根目录工程文件** | 构建与容器/进程配置 | 必含 `package.json`、`package-lock.json`、`tsconfig.base.json`、`ecosystem.config.cjs`、`docker-compose.yml`、`cloudbaserc.json`、`.env.example`、`.gitignore`、`README.md`、`LICENSE` |
+
+### 2. 严禁打包进 GitHub 源码的内容（防泄密与防体积膨胀）
+
+- **敏感凭据与安装锁**：`.env`、`.env.local`、`.env.production`（仅保留 `.env.example`）、`.install.lock`、`*.pem` / `*.p12` / `*.pfx`（微信支付商户证书/私钥）
+- **业务数据与日志**：`uploads/`（站点上传图片素材）、`*.log`、`deploy/.pgdata-*/`
+- **依赖与编译/部署产物**：所有 `node_modules/`、`dist/`、`unpackage/`、`server/assets/`、`qilingcps-deploy.zip`
+- **本地环境与版本库目录**：`.git/`（打源码 zip 时排除）、`.workbuddy/`、`.DS_Store`、`Thumbs.db`
+
+### 3. 两种打包发布实操方式
+
+#### 方式一：通过 Git 仓库直接发布 / 导出干净源码包（推荐）
+已配置 `.gitignore` 过滤规则，推送前先确认工作区无敏感文件：
+```bash
+# 1. 检查待提交文件，确认不含 .env / *.pem / uploads / node_modules
+git status
+
+# 2. 提交并推送至 GitHub qilingcps 仓库
+git add .
+git commit -m "chore: release qilingcps source"
+git push origin main
+
+# 3. 如需在 GitHub Release 上传纯源码 zip（自动排除 .git 与 .gitignore 忽略项）
+git archive --format=zip --prefix=qilingcps/ --output=qilingcps.zip HEAD
+```
+
+#### 方式二：无 Git 环境下手动打包源码压缩包
+
+**Linux / macOS：**
+```bash
+zip -r qilingcps.zip \
+  apps packages server deploy docs \
+  package.json package-lock.json tsconfig.base.json \
+  ecosystem.config.cjs docker-compose.yml cloudbaserc.json \
+  .env.example .gitignore README.md LICENSE \
+  -x "*/node_modules/*" "*/dist/*" "*/unpackage/*" \
+     "server/assets/*" "deploy/.pgdata-*/*" \
+     "apps/admin/vite.config.js.timestamp-*" \
+     "*.log" "*.pem" "*.p12" "*.pfx" "*.DS_Store"
+```
+
+**Windows (PowerShell)：**
+```powershell
+$stage = "qilingcps"
+Remove-Item $stage, "qilingcps.zip" -Recurse -Force -ErrorAction SilentlyContinue
+New-Item -ItemType Directory -Path $stage | Out-Null
+
+# 1. 复制根目录核心工程文件
+Copy-Item package.json, package-lock.json, tsconfig.base.json, ecosystem.config.cjs, `
+  docker-compose.yml, cloudbaserc.json, .env.example, .gitignore, README.md, LICENSE -Destination $stage
+
+# 2. 复制 5 大源码/脚本/文档目录并过滤依赖、构建产物及敏感文件
+foreach ($dir in @("apps", "packages", "server", "deploy", "docs")) {
+  robocopy $dir "$stage\$dir" /E /XD node_modules dist unpackage assets .pgdata-* .git `
+    /XF *.log *.pem *.p12 *.pfx .env .env.* vite.config.js.timestamp-* .DS_Store Thumbs.db | Out-Null
+}
+
+# 3. 生成纯源码压缩包并清理临时目录
+Compress-Archive -Path $stage -DestinationPath "qilingcps.zip" -Force
+Remove-Item $stage -Recurse -Force
+```
+
+> **提示**：别人从 GitHub 拉取或解压 `qilingcps.zip` 后，只需依次执行 `npm install`、`npm run build:all`、`npm run pack` 即可重新生成服务器部署包 `qilingcps-deploy.zip`。
+
+---
+
 ## 💻 常用运维命令速查
 
 | 运维场景 | 操作命令 |
@@ -478,8 +525,8 @@ node deploy/scripts/print-crontab.mjs
 | **热重启 API 服务** | `pm2 reload qiling-cps-api` |
 | **停止并删除进程** | `pm2 delete all` |
 | **重载 Nginx 配置** | `nginx -t && nginx -s reload` |
-| **修复素材目录权限** | `chmod -R 755 /data/wwwroot/tao/uploads && chown -R www:www /data/wwwroot/tao/uploads` |
-| **重置系统并重新安装** | `rm -f /data/wwwroot/tao/.install.lock`，清空数据库后访问 `/install` |
+| **修复素材目录权限** | `chmod -R 755 /data/wwwroot/qilingcps/uploads && chown -R www:www /data/wwwroot/qilingcps/uploads` |
+| **重置系统并重新安装** | `rm -f /data/wwwroot/qilingcps/.install.lock`，清空数据库后访问 `/install` |
 | **备份 PostgreSQL 数据** | `pg_dump -U postgres -d fyt360 -F c -f /data/backup_$(date +%F).dump` |
 | **还原 PostgreSQL 数据** | `pg_restore -U postgres -d fyt360 -c /data/backup_xxxx.dump` |
 
@@ -513,21 +560,13 @@ node deploy/scripts/print-crontab.mjs
 
 ### Q5: 如何访问可视化帮助手册与接口文档？
 - 本系统内置可视化交互式文档页面，服务启动后直接在浏览器中打开：
-  `https://你的域名/docs` 或 `https://你的域名/docs.html`
+  `https://your-domain.com/docs` 或 `https://your-domain.com/docs.html`
+
+### Q6: 后台「Redis 高速缓存服务」显示连接异常 (降级运行) 怎么排查？
+- 查看页面上方诊断横幅提示的具体原因：若为 `ECONNREFUSED 127.0.0.1:6379`，请检查服务器是否启动 Redis（`redis-cli ping`）；若后端运行在 Docker 容器内，Host 不要填 `127.0.0.1`，应填宿主机内网 IP 或 Redis 容器服务名；若为 `NOAUTH`/`WRONGPASS` 请核对密码后点击「测试连通性」再保存。
 
 ---
 
-## 📄 开源协议与来源说明
+## 📄 开源许可与声明
 
-### 1. 开源协议
-本项目遵循 **[Apache License 2.0](LICENSE)** 开源协议发布，允许在保留原版权声明、许可协议及变更说明的前提下进行免费使用、修改、分发和商业化部署。完整协议文本请查阅根目录 [LICENSE](LICENSE) 与 [NOTICE](NOTICE)。
-
-### 2. 上游来源与致谢
-- **上游原项目**：[fyt360](https://github.com/516600864/fyt360)（`https://github.com/516600864/fyt360`）
-- **二次开发与适配内容**：
-  - 适配常规 Linux 服务器私有化独立部署（Nginx 反向代理模板 `deploy/nginx/qilingcps.conf`、PM2 `ecosystem.config.cjs`、Docker Compose 编排）；
-  - 完善 Web 一键安装向导、内置本地磁盘 / 阿里云 OSS / 腾讯云 COS 对象存储及后台管理界面适配；
-  - 补充仓库目录结构与多端（小程序 / H5 / 后台 / 服务端）源码开发说明文档。
-
-### 3. 合规使用声明
-用户可在遵守 Apache License 2.0 协议及中华人民共和国相关法律法规的前提下，将本项目用于合法合规的商业化运营与二次开发。严禁用于任何非法欺诈、传销或违反各电商/社交开放平台政策及协议的业务场景。因使用者违规操作或未妥善保管密钥产生的一切风险与责任由使用者自行承担。
+启灵CPS 遵循商业友好许可协议发布。用户可在遵守中华人民共和国法律法规的前提下进行商业化运营与二次开发。严禁用于任何非法欺诈、传销或违反各平台开放政策的业务场景。

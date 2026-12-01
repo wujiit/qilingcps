@@ -31,6 +31,19 @@ let currentConfig: RedisConfig = { ...DEFAULT_CONFIG };
 let redisClient: Redis | null = null;
 let isConnected = false;
 let lastError: string | null = null;
+let lastLoggedError: string | null = null;
+let pendingInitPromise: Promise<void> | null = null;
+
+function isSameConfig(a: RedisConfig, b: RedisConfig): boolean {
+  return (
+    a.enabled === b.enabled &&
+    a.host === b.host &&
+    a.port === b.port &&
+    (a.password || '') === (b.password || '') &&
+    a.db === b.db &&
+    a.keyPrefix === b.keyPrefix
+  );
+}
 
 // 进程内备用缓存（当 Redis 未开启或故障时代替，容量上限 1000 条）
 interface MemoryItem {
@@ -53,30 +66,35 @@ setInterval(cleanMemoryCache, 60_000).unref();
  * 从数据库载入 Redis 配置并初始化
  */
 export async function loadRedisConfig(): Promise<RedisConfig> {
+  let nextConfig: RedisConfig = { ...currentConfig };
   try {
     const { rows } = await pool.query(
       `SELECT value FROM platform_config WHERE key = 'redis_config' AND site_id IS NULL LIMIT 1`
     );
     if (rows[0]?.value) {
       const saved = rows[0].value;
-      currentConfig = {
+      const parsedPort = parseInt(String(saved.port ?? 6379), 10);
+      const parsedDb = parseInt(String(saved.db ?? 1), 10);
+      nextConfig = {
         enabled: Boolean(saved.enabled),
         host: String(saved.host || '127.0.0.1').trim(),
-        port: parseInt(saved.port || '6379', 10),
+        port: Number.isFinite(parsedPort) && parsedPort > 0 ? parsedPort : 6379,
         password: saved.password ? String(saved.password) : '',
-        db: parseInt(saved.db ?? 1, 10),
-        keyPrefix: String(saved.keyPrefix || 'ql_cps:'),
+        db: Number.isFinite(parsedDb) && parsedDb >= 0 ? parsedDb : 1,
+        keyPrefix: String(saved.keyPrefix || 'ql_cps:').trim() || 'ql_cps:',
         timeoutMs: 3000,
       };
     } else {
       // 从环境变量回退（如 REDIS_HOST）
-      currentConfig = {
+      const parsedPort = parseInt(process.env.REDIS_PORT || '6379', 10);
+      const parsedDb = parseInt(process.env.REDIS_DB || '1', 10);
+      nextConfig = {
         enabled: Boolean(process.env.REDIS_ENABLED === 'true'),
-        host: process.env.REDIS_HOST || '127.0.0.1',
-        port: parseInt(process.env.REDIS_PORT || '6379', 10),
+        host: (process.env.REDIS_HOST || '127.0.0.1').trim(),
+        port: Number.isFinite(parsedPort) && parsedPort > 0 ? parsedPort : 6379,
         password: process.env.REDIS_PASSWORD || '',
-        db: parseInt(process.env.REDIS_DB || '1', 10),
-        keyPrefix: process.env.REDIS_PREFIX || 'ql_cps:',
+        db: Number.isFinite(parsedDb) && parsedDb >= 0 ? parsedDb : 1,
+        keyPrefix: (process.env.REDIS_PREFIX || 'ql_cps:').trim() || 'ql_cps:',
         timeoutMs: 3000,
       };
     }
@@ -84,58 +102,117 @@ export async function loadRedisConfig(): Promise<RedisConfig> {
     console.warn('[cache] 读取 platform_config.redis_config 失败，使用默认配置:', err.message);
   }
 
-  if (currentConfig.enabled) {
-    initRedisClient(currentConfig);
-  } else {
+  if (!nextConfig.enabled) {
+    currentConfig = nextConfig;
     closeRedisClient();
+    lastError = null;
+    lastLoggedError = null;
+    return currentConfig;
   }
 
+  // 若已有相同配置且健康就绪的客户端，直接复用，避免每次查询配置都销毁连接导致状态闪烁/降级
+  if (redisClient && isSameConfig(currentConfig, nextConfig) && isConnected && redisClient.status === 'ready') {
+    return currentConfig;
+  }
+
+  // 若正在初始化连接中且配置相同，等待初始化完成即可
+  if (redisClient && isSameConfig(currentConfig, nextConfig) && pendingInitPromise && redisClient.status !== 'end') {
+    await pendingInitPromise;
+    return currentConfig;
+  }
+
+  await initRedisClient(nextConfig);
   return currentConfig;
 }
 
 /**
- * 初始化 Redis 客户端连接
+ * 初始化 Redis 客户端连接并等待首次握手结果（成功 ready 或失败/超时降级）
  */
-export function initRedisClient(cfg: RedisConfig) {
+export async function initRedisClient(cfg: RedisConfig): Promise<void> {
   closeRedisClient();
   currentConfig = { ...cfg };
 
   if (!cfg.enabled) {
     isConnected = false;
+    lastError = null;
+    lastLoggedError = null;
     return;
   }
 
+  const timeoutMs = cfg.timeoutMs || 3000;
+
   try {
-    redisClient = new Redis({
+    const client = new Redis({
       host: cfg.host,
       port: cfg.port,
       password: cfg.password || undefined,
       db: cfg.db,
       keyPrefix: cfg.keyPrefix,
-      connectTimeout: cfg.timeoutMs || 3000,
+      connectTimeout: timeoutMs,
       maxRetriesPerRequest: 1,
       enableOfflineQueue: false, // 离线不堆积请求，迅速降级
       retryStrategy(times: number) {
-        if (times > 3) {
-          isConnected = false;
-          return null; // 超过 3 次不再连续重试
-        }
-        return Math.min(times * 500, 2000);
+        // 温和退避重连（最长 60s），避免 Redis 短暂重启后永久失联，同时不刷屏
+        return Math.min(times * 2000, 60_000);
       },
     });
 
-    redisClient.on('connect', () => {
-      isConnected = true;
-      lastError = null;
-      console.log(`[cache] Redis 已连接至 ${cfg.host}:${cfg.port} (db: ${cfg.db}, prefix: '${cfg.keyPrefix}')`);
+    redisClient = client;
+
+    pendingInitPromise = new Promise<void>((resolve) => {
+      let settled = false;
+      const done = () => {
+        if (!settled) {
+          settled = true;
+          clearTimeout(timer);
+          if (pendingInitPromise) pendingInitPromise = null;
+          resolve();
+        }
+      };
+
+      const timer = setTimeout(() => {
+        if (redisClient === client && !isConnected && !lastError) {
+          lastError = `连接 Redis 超时 (${timeoutMs}ms)`;
+        }
+        done();
+      }, timeoutMs + 200);
+      timer.unref();
+
+      // 必须监听 ready（AUTH + SELECT db 均完成）而非仅 connect
+      client.on('ready', () => {
+        if (redisClient !== client) return;
+        isConnected = true;
+        lastError = null;
+        lastLoggedError = null;
+        console.log(`[cache] Redis 已连接至 ${cfg.host}:${cfg.port} (db: ${cfg.db}, prefix: '${cfg.keyPrefix}')`);
+        done();
+      });
+
+      client.on('error', (err: any) => {
+        if (redisClient !== client) return;
+        isConnected = false;
+        const msg = err?.message || 'Redis 连接异常';
+        lastError = msg;
+        if (lastLoggedError !== msg) {
+          lastLoggedError = msg;
+          console.warn(`[cache] Redis 连通异常（自动降级为本地内存缓存）: ${msg}`);
+        }
+        done();
+      });
+
+      client.on('close', () => {
+        if (redisClient !== client) return;
+        isConnected = false;
+      });
+
+      client.on('end', () => {
+        if (redisClient !== client) return;
+        isConnected = false;
+        done();
+      });
     });
 
-    redisClient.on('error', (err: any) => {
-      isConnected = false;
-      lastError = err.message;
-      // 仅打印简要告警，不抛出异常打崩服务
-      console.warn(`[cache] Redis 连通异常（自动降级为本地内存缓存）: ${err.message}`);
-    });
+    await pendingInitPromise;
   } catch (err: any) {
     isConnected = false;
     lastError = err.message;
@@ -144,13 +221,15 @@ export function initRedisClient(cfg: RedisConfig) {
 }
 
 export function closeRedisClient() {
+  pendingInitPromise = null;
   if (redisClient) {
+    const old = redisClient;
+    redisClient = null;
     try {
-      redisClient.disconnect();
+      old.disconnect();
     } catch {
       // 静默
     }
-    redisClient = null;
   }
   isConnected = false;
 }
@@ -182,6 +261,13 @@ export async function testRedisConnection(cfg: Partial<RedisConfig>): Promise<{
     lazyConnect: true,
   });
 
+  let socketError: string | undefined;
+  testClient.on('error', (err: any) => {
+    if (!socketError && err?.message) {
+      socketError = err.message;
+    }
+  });
+
   const t0 = Date.now();
   try {
     await testClient.connect();
@@ -204,15 +290,19 @@ export async function testRedisConnection(cfg: Partial<RedisConfig>): Promise<{
       // 容错
     }
 
-    await testClient.quit();
     return { ok: true, pingMs, version, usedMemory };
   } catch (err: any) {
-    try { testClient.disconnect(); } catch {}
     return {
       ok: false,
       pingMs: Date.now() - t0,
-      error: err.message || '连接超时或认证失败',
+      error: err?.message || socketError || '连接超时或认证失败',
     };
+  } finally {
+    try {
+      testClient.disconnect();
+    } catch {
+      // 静默
+    }
   }
 }
 
@@ -312,7 +402,8 @@ export async function cacheFlushSystemKeys(): Promise<{ deleted: number }> {
   if (currentConfig.enabled && isConnected && redisClient) {
     try {
       // 匹配 keyPrefix + '*'
-      const pattern = `${currentConfig.keyPrefix}*`;
+      const prefix = currentConfig.keyPrefix || '';
+      const pattern = `${prefix}*`;
       let cursor = '0';
       do {
         // 使用原生无前缀指令安全 scan
@@ -323,8 +414,8 @@ export async function cacheFlushSystemKeys(): Promise<{ deleted: number }> {
           // unlink 是异步非阻塞删除
           const pipeline = redisClient.pipeline();
           for (const k of keys) {
-            // ioredis keyPrefix 会自动拼，但 scan 吐出来的是全名，所以从原始客户端去删
-            pipeline.unlink(k.replace(currentConfig.keyPrefix, ''));
+            // ioredis keyPrefix 会自动拼，但 scan 吐出来的是全名，剥离前缀后由 pipeline 统一拼接
+            pipeline.unlink(prefix && k.startsWith(prefix) ? k.slice(prefix.length) : k);
           }
           await pipeline.exec();
           count += keys.length;
@@ -355,7 +446,11 @@ export async function getCacheStatus(): Promise<{
   usedMemory?: string;
   totalKeys?: number;
 }> {
-  if (!currentConfig.enabled || !redisClient || !isConnected) {
+  if (pendingInitPromise) {
+    await pendingInitPromise;
+  }
+
+  if (!currentConfig.enabled || !redisClient || !isConnected || redisClient.status !== 'ready') {
     return {
       enabled: currentConfig.enabled,
       connected: false,
@@ -409,6 +504,8 @@ export async function getCacheStatus(): Promise<{
       totalKeys,
     };
   } catch (err: any) {
+    isConnected = false;
+    lastError = err.message;
     return {
       enabled: true,
       connected: false,
