@@ -1,0 +1,68 @@
+/* ============================================================
+   启灵CPS 现代电商移动端设计规范与主题变量（零泥黄 · 零粗框 · 高级轻量感）
+   ============================================================ */
+
+page {
+  /* 色板：主流高饱和度品质红，纯白卡片，柔和冷灰背景 */
+  --fyt-primary: #ff2442;        /* 旗舰红（小红书/京东精选级红） */
+  --fyt-primary-dark: #e11d48;   /* 强调红（按压态/深色标） */
+  --fyt-secondary: #f59e0b;      /* 暖琥珀金（大促/金刚区辅助） */
+  --fyt-bg: #f6f7fb;             /* 极净冷灰白背景（告别泥黄色） */
+  --fyt-surface: #ffffff;        /* 纯白主卡片面 */
+  --fyt-surface-alt: #f1f5f9;    /* 次级柔和面（胶囊/占位/标签） */
+  --fyt-border-strong: #f1f5f9;  /* 现代发丝级描边 */
+  --fyt-border-default: #e2e8f0; /* 弱边框线 */
+  --fyt-text: #0f172a;           /* 深度主文字（现代深冷灰，易读舒适） */
+  --fyt-text-2: #475569;         /* 次级文字 */
+  --fyt-text-3: #94a3b8;         /* 弱文字/失效/时间 */
+  --fyt-on-primary: #ffffff;     /* 主色底纯白文字 */
+
+  /* 圆角：自然圆润，符合现代 iOS / Android 规范 */
+  --fyt-radius-lg: 20rpx;
+  --fyt-radius-md: 14rpx;
+  --fyt-radius-sm: 8rpx;
+  --fyt-radius-full: 999rpx;
+
+  /* 描边与阴影：极细发丝边框，微质感柔光弥散投影 */
+  --fyt-border-thick: 1rpx;
+  --fyt-shadow-pop: 0 4rpx 20rpx rgba(15, 23, 42, 0.04);
+  --fyt-shadow-btn: 0 2rpx 10rpx rgba(15, 23, 42, 0.03);
+
+  /* 间距 */
+  --fyt-space-1: 8rpx;
+  --fyt-space-2: 16rpx;
+  --fyt-space-3: 24rpx;
+  --fyt-space-4: 32rpx;
+  --fyt-space-6: 48rpx;
+}
+
+:root {
+  /* H5 端同步规范 */
+  --fyt-primary: #ff2442;
+  --fyt-primary-dark: #e11d48;
+  --fyt-secondary: #f59e0b;
+  --fyt-bg: #f6f7fb;
+  --fyt-surface: #ffffff;
+  --fyt-surface-alt: #f1f5f9;
+  --fyt-border-strong: #f1f5f9;
+  --fyt-border-default: #e2e8f0;
+  --fyt-text: #0f172a;
+  --fyt-text-2: #475569;
+  --fyt-text-3: #94a3b8;
+  --fyt-on-primary: #ffffff;
+
+  --fyt-radius-lg: 20rpx;
+  --fyt-radius-md: 14rpx;
+  --fyt-radius-sm: 8rpx;
+  --fyt-radius-full: 999rpx;
+
+  --fyt-border-thick: 1rpx;
+  --fyt-shadow-pop: 0 4rpx 20rpx rgba(15, 23, 42, 0.04);
+  --fyt-shadow-btn: 0 2rpx 10rpx rgba(15, 23, 42, 0.03);
+
+  --fyt-space-1: 8rpx;
+  --fyt-space-2: 16rpx;
+  --fyt-space-3: 24rpx;
+  --fyt-space-4: 32rpx;
+  --fyt-space-6: 48rpx;
+}

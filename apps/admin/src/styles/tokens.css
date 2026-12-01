@@ -1,0 +1,451 @@
+/* ==============================================================
+ * 启灵CPS · 电商全域专属设计系统 Token 规范 (Impeccable E-Commerce Standard)
+ * 严格按照电商各主流生态平台官方视觉体系设计，彻底消除“多重红色分不清”的冗余
+ * ============================================================== */
+
+/* 1. 默认与通用基础规范 (默认：淘宝橙 Taobao Orange) */
+:root,
+[data-theme="taobao-orange"],
+[data-theme="obsidian-coral"] {
+  --ql-theme-name: "taobao-orange";
+  --ql-color-primary: #ff5000;
+  --ql-color-primary-hover: #ea4600;
+  --ql-color-primary-light: #fff7f0;
+  --ql-color-primary-ring: rgba(255, 80, 0, 0.2);
+  --ql-color-secondary: #ffa000;
+
+  --ql-hero-bg: radial-gradient(ellipse 700px 320px at 100% 0%, rgba(255, 80, 0, 0.05) 0%, rgba(255, 255, 255, 0) 70%), #ffffff;
+  --ql-hero-text: #1a1410;
+  --ql-hero-border: rgba(255, 80, 0, 0.18);
+
+  --ql-sidebar-bg: #141210;
+  --ql-sidebar-text: #a8a29e;
+  --ql-sidebar-text-hover: #ffffff;
+  --ql-sidebar-item-hover: rgba(255, 255, 255, 0.07);
+  --ql-sidebar-item-active: #ff5000;
+  --ql-sidebar-border: rgba(255, 255, 255, 0.07);
+
+  --ql-surface-bg: #faf8f6;
+  --ql-card-bg: #ffffff;
+  --ql-border-default: #e7e2dd;
+  --ql-border-light: #f5f1ed;
+
+  --ql-text-primary: #1a1410;
+  --ql-text-secondary: #574f48;
+  --ql-text-muted: #a39990;
+
+  --ql-shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.04);
+  --ql-shadow-md: 0 4px 12px -2px rgba(26, 20, 16, 0.06), 0 2px 4px -2px rgba(26, 20, 16, 0.03);
+  --ql-shadow-lg: 0 12px 24px -4px rgba(26, 20, 16, 0.08), 0 4px 8px -2px rgba(26, 20, 16, 0.04);
+}
+
+/* 2. 京东红 (JD Prestige Red) */
+[data-theme="jd-red"],
+[data-theme="crimson-red"],
+[data-theme="pdd-coral"] {
+  --ql-theme-name: "jd-red";
+  --ql-color-primary: #e1251b;
+  --ql-color-primary-hover: #c81623;
+  --ql-color-primary-light: #fef2f2;
+  --ql-color-primary-ring: rgba(225, 37, 27, 0.2);
+  --ql-color-secondary: #cda265;
+
+  --ql-hero-bg: radial-gradient(ellipse 700px 320px at 100% 0%, rgba(225, 37, 27, 0.045) 0%, rgba(255, 255, 255, 0) 70%), #ffffff;
+  --ql-hero-text: #1c1917;
+  --ql-hero-border: rgba(225, 37, 27, 0.18);
+
+  --ql-sidebar-bg: #131114;
+  --ql-sidebar-text: #a1a1aa;
+  --ql-sidebar-text-hover: #ffffff;
+  --ql-sidebar-item-hover: rgba(255, 255, 255, 0.06);
+  --ql-sidebar-item-active: #e1251b;
+  --ql-sidebar-border: rgba(255, 255, 255, 0.06);
+
+  --ql-surface-bg: #fafaf9;
+  --ql-card-bg: #ffffff;
+  --ql-border-default: #e7e5e4;
+  --ql-border-light: #f5f5f4;
+
+  --ql-text-primary: #1c1917;
+  --ql-text-secondary: #57534e;
+  --ql-text-muted: #a8a29e;
+}
+
+/* 3. 美团黄 (Meituan Warm Gold) */
+[data-theme="meituan-yellow"] {
+  --ql-theme-name: "meituan-yellow";
+  --ql-color-primary: #d97706;
+  --ql-color-primary-hover: #b45309;
+  --ql-color-primary-light: #fffbeb;
+  --ql-color-primary-ring: rgba(217, 119, 6, 0.2);
+  --ql-color-secondary: #f59e0b;
+
+  --ql-hero-bg: radial-gradient(ellipse 700px 320px at 100% 0%, rgba(217, 119, 6, 0.055) 0%, rgba(255, 255, 255, 0) 70%), #ffffff;
+  --ql-hero-text: #1a160f;
+  --ql-hero-border: rgba(217, 119, 6, 0.2);
+
+  --ql-sidebar-bg: #141310;
+  --ql-sidebar-text: #a8a29e;
+  --ql-sidebar-text-hover: #ffffff;
+  --ql-sidebar-item-hover: rgba(255, 255, 255, 0.07);
+  --ql-sidebar-item-active: #d97706;
+  --ql-sidebar-border: rgba(255, 255, 255, 0.07);
+
+  --ql-surface-bg: #faf9f5;
+  --ql-card-bg: #ffffff;
+  --ql-border-default: #e6e3da;
+  --ql-border-light: #f5f2e9;
+
+  --ql-text-primary: #1a160f;
+  --ql-text-secondary: #595144;
+  --ql-text-muted: #a39887;
+}
+
+/* 4. 饿了么蓝 (Eleme & SaaS Blue) */
+[data-theme="eleme-blue"],
+[data-theme="slate-indigo"] {
+  --ql-theme-name: "eleme-blue";
+  --ql-color-primary: #0284c7;
+  --ql-color-primary-hover: #0369a1;
+  --ql-color-primary-light: #f0f9ff;
+  --ql-color-primary-ring: rgba(2, 132, 199, 0.2);
+  --ql-color-secondary: #38bdf8;
+
+  --ql-hero-bg: radial-gradient(ellipse 700px 320px at 100% 0%, rgba(2, 132, 199, 0.045) 0%, rgba(255, 255, 255, 0) 70%), #ffffff;
+  --ql-hero-text: #0c1929;
+  --ql-hero-border: rgba(2, 132, 199, 0.16);
+
+  --ql-sidebar-bg: #090e17;
+  --ql-sidebar-text: #94a3b8;
+  --ql-sidebar-text-hover: #ffffff;
+  --ql-sidebar-item-hover: rgba(255, 255, 255, 0.06);
+  --ql-sidebar-item-active: #0284c7;
+  --ql-sidebar-border: rgba(255, 255, 255, 0.06);
+
+  --ql-surface-bg: #f8fafc;
+  --ql-card-bg: #ffffff;
+  --ql-border-default: #dbe4ee;
+  --ql-border-light: #eff4fa;
+
+  --ql-text-primary: #0c1929;
+  --ql-text-secondary: #475569;
+  --ql-text-muted: #8b9eb3;
+}
+
+/* 5. 生鲜绿 (Fresh & Organic) */
+[data-theme="fresh-green"],
+[data-theme="emerald-mint"] {
+  --ql-theme-name: "fresh-green";
+  --ql-color-primary: #00b578;
+  --ql-color-primary-hover: #009664;
+  --ql-color-primary-light: #ebfbf5;
+  --ql-color-primary-ring: rgba(0, 181, 120, 0.2);
+  --ql-color-secondary: #10b981;
+
+  --ql-hero-bg: radial-gradient(ellipse 700px 320px at 100% 0%, rgba(0, 181, 120, 0.05) 0%, rgba(255, 255, 255, 0) 70%), #ffffff;
+  --ql-hero-text: #0b221a;
+  --ql-hero-border: rgba(0, 181, 120, 0.18);
+
+  --ql-sidebar-bg: #091110;
+  --ql-sidebar-text: #94a3b8;
+  --ql-sidebar-text-hover: #ffffff;
+  --ql-sidebar-item-hover: rgba(255, 255, 255, 0.06);
+  --ql-sidebar-item-active: #00b578;
+  --ql-sidebar-border: rgba(255, 255, 255, 0.06);
+
+  --ql-surface-bg: #f5faf7;
+  --ql-card-bg: #ffffff;
+  --ql-border-default: #cfdfd7;
+  --ql-border-light: #e8f3ee;
+
+  --ql-text-primary: #0b221a;
+  --ql-text-secondary: #3d5c50;
+  --ql-text-muted: #7d9e91;
+}
+
+/* 6. 唯品紫 (VIP & Beauty) */
+[data-theme="vip-purple"],
+[data-theme="violet-iris"] {
+  --ql-theme-name: "vip-purple";
+  --ql-color-primary: #7c3aed;
+  --ql-color-primary-hover: #6d28d9;
+  --ql-color-primary-light: #f5f3ff;
+  --ql-color-primary-ring: rgba(124, 58, 237, 0.2);
+  --ql-color-secondary: #f43f5e;
+
+  --ql-hero-bg: radial-gradient(ellipse 700px 320px at 100% 0%, rgba(124, 58, 237, 0.045) 0%, rgba(255, 255, 255, 0) 70%), #ffffff;
+  --ql-hero-text: #0f0d1c;
+  --ql-hero-border: rgba(124, 58, 237, 0.16);
+
+  --ql-sidebar-bg: #0d0b14;
+  --ql-sidebar-text: #a1a1aa;
+  --ql-sidebar-text-hover: #ffffff;
+  --ql-sidebar-item-hover: rgba(255, 255, 255, 0.06);
+  --ql-sidebar-item-active: #7c3aed;
+  --ql-sidebar-border: rgba(255, 255, 255, 0.06);
+
+  --ql-surface-bg: #f8f8fc;
+  --ql-card-bg: #ffffff;
+  --ql-border-default: #e4e2f2;
+  --ql-border-light: #f1f0fa;
+
+  --ql-text-primary: #0f0d1c;
+  --ql-text-secondary: #565074;
+  --ql-text-muted: #9993b8;
+}
+
+/* 7. 商务黑金 (Titanium & Champagne Gold) */
+[data-theme="zinc-gold"] {
+  --ql-theme-name: "zinc-gold";
+  --ql-color-primary: #b45309;
+  --ql-color-primary-hover: #92400e;
+  --ql-color-primary-light: #fffbeb;
+  --ql-color-primary-ring: rgba(180, 83, 9, 0.2);
+  --ql-color-secondary: #71717a;
+
+  --ql-hero-bg: radial-gradient(ellipse 700px 320px at 100% 0%, rgba(180, 83, 9, 0.045) 0%, rgba(255, 255, 255, 0) 70%), #ffffff;
+  --ql-hero-text: #18181b;
+  --ql-hero-border: rgba(180, 83, 9, 0.18);
+
+  --ql-sidebar-bg: #111113;
+  --ql-sidebar-text: #a1a1aa;
+  --ql-sidebar-text-hover: #ffffff;
+  --ql-sidebar-item-hover: rgba(255, 255, 255, 0.07);
+  --ql-sidebar-item-active: #b45309;
+  --ql-sidebar-border: rgba(255, 255, 255, 0.07);
+
+  --ql-surface-bg: #fafaf9;
+  --ql-card-bg: #ffffff;
+  --ql-border-default: #e5e4df;
+  --ql-border-light: #f5f4ef;
+
+  --ql-text-primary: #18181b;
+  --ql-text-secondary: #52525b;
+  --ql-text-muted: #a1a1aa;
+}
+
+/* 兼容历史 --fyt-* 映射 */
+:root {
+  --fyt-color-primary: var(--ql-color-primary);
+  --fyt-color-secondary: var(--ql-color-secondary);
+  --fyt-color-surface: var(--ql-surface-bg);
+  --fyt-color-dark: var(--ql-color-primary-hover);
+  --fyt-text-primary: var(--ql-text-primary);
+  --fyt-text-secondary: var(--ql-text-secondary);
+  --fyt-border-strong: var(--ql-color-primary);
+  --fyt-border-default: var(--ql-border-default);
+  --fyt-radius-md: 8px;
+  --fyt-radius-lg: 12px;
+  --fyt-border-thick: 1px;
+  --fyt-shadow-soft: var(--ql-shadow-sm);
+}
+
+/* 全局基底 */
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background-color: var(--ql-surface-bg);
+  color: var(--ql-text-primary);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* 浏览器原生表面质感统一 (impeccable: The parts you did not draw still carry the design) */
+::selection {
+  background: var(--ql-color-primary-light);
+  color: var(--ql-color-primary);
+}
+:focus-visible {
+  outline: 2px solid var(--ql-color-primary);
+  outline-offset: 2px;
+}
+input, textarea {
+  caret-color: var(--ql-color-primary);
+}
+
+/* —— Element Plus 组件层统一主题桥接 —— */
+:root {
+  --el-color-primary: var(--ql-color-primary);
+  --el-color-primary-hover: var(--ql-color-primary-hover);
+  --el-color-primary-light-3: color-mix(in srgb, var(--ql-color-primary) 70%, white);
+  --el-color-primary-light-5: color-mix(in srgb, var(--ql-color-primary) 50%, white);
+  --el-color-primary-light-7: color-mix(in srgb, var(--ql-color-primary) 30%, white);
+  --el-color-primary-light-8: color-mix(in srgb, var(--ql-color-primary) 20%, white);
+  --el-color-primary-light-9: var(--ql-color-primary-light);
+  --el-color-primary-dark-2: var(--ql-color-primary-hover);
+
+  --el-border-radius-base: 8px;
+  --el-border-radius-small: 6px;
+  --el-border-color: var(--ql-border-default);
+  --el-border-color-light: var(--ql-border-light);
+  --el-border-color-lighter: var(--ql-surface-bg);
+  --el-fill-color-light: var(--ql-surface-bg);
+
+  --el-text-color-primary: var(--ql-text-primary);
+  --el-text-color-regular: var(--ql-text-secondary);
+  --el-text-color-secondary: var(--ql-text-muted);
+}
+
+/* 表格：现代微极简风格 */
+.el-table {
+  --el-table-header-bg-color: var(--ql-surface-bg) !important;
+  --el-table-row-hover-bg-color: var(--ql-border-light) !important;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid var(--ql-border-default);
+}
+.el-table th.el-table__cell {
+  background: var(--ql-surface-bg) !important;
+  color: var(--ql-text-secondary) !important;
+  font-weight: 600 !important;
+  font-size: 13px !important;
+  border-bottom: 1px solid var(--ql-border-default) !important;
+}
+.el-table td.el-table__cell {
+  border-bottom: 1px solid var(--ql-border-light) !important;
+  font-size: 13.5px;
+}
+
+/* 卡片与按钮修饰 */
+.el-card {
+  border-radius: 12px;
+  border: 1px solid var(--ql-border-default);
+  box-shadow: var(--ql-shadow-sm);
+  background-color: var(--ql-card-bg);
+}
+
+.el-button {
+  border-radius: 8px;
+  font-weight: 500;
+  transition: all 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ==============================================================
+ * 全局业务组件强力主题穿透（彻底消除遗留硬编码粉/黄色）
+ * ============================================================== */
+
+/* 1. 主视觉卡片与头部横幅 */
+[data-theme] .hero {
+  background: var(--ql-hero-bg) !important;
+  color: var(--ql-hero-text, var(--ql-text-primary)) !important;
+  border-color: var(--ql-hero-border, var(--ql-border-default)) !important;
+}
+
+/* 2. 激活项、药丸 Tab、胶囊、操作主按钮 */
+[data-theme] .range-tab.active,
+[data-theme] .tab-pill.active,
+[data-theme] .chip.on,
+[data-theme] .rose-btn,
+[data-theme] .gold-btn,
+[data-theme] .btn-primary {
+  background: var(--ql-color-primary) !important;
+  border-color: var(--ql-color-primary) !important;
+  color: #ffffff !important;
+  box-shadow: 0 2px 6px var(--ql-color-primary-ring) !important;
+}
+
+/* 3. 卡片容器与面板（剔除泛黄泥色边框） */
+[data-theme] .kpi-card,
+[data-theme] .panel,
+[data-theme] .card,
+[data-theme] .table-card,
+[data-theme] .scope-pill,
+[data-theme] .range-tabs,
+[data-theme] .tab-pill,
+[data-theme] .chip,
+[data-theme] .stat,
+[data-theme] .wd-cell,
+[data-theme] .pv-brands,
+[data-theme] .pv-gcard,
+[data-theme] .pv-rt,
+[data-theme] .pv-movie,
+[data-theme] .pv-floor,
+[data-theme] .pv-bm-cell {
+  border-color: var(--ql-border-default) !important;
+  background-color: var(--ql-card-bg, #ffffff) !important;
+}
+
+/* 4. 标题与重度文本 */
+[data-theme] .greet,
+[data-theme] .title,
+[data-theme] .card-title,
+[data-theme] .panel-title,
+[data-theme] .kpi-value,
+[data-theme] .li-label,
+[data-theme] .li-amount,
+[data-theme] .stat-num,
+[data-theme] .toggle-label,
+[data-theme] .donut-num,
+[data-theme] .legend-name,
+[data-theme] .cb-title,
+[data-theme] .lv {
+  color: var(--ql-text-primary) !important;
+}
+
+/* 5. 副标题与次级辅助文本 */
+[data-theme] .subtitle,
+[data-theme] .kpi-label,
+[data-theme] .panel-total,
+[data-theme] .range-tab,
+[data-theme] .rule-label,
+[data-theme] .tiny-note,
+[data-theme] .muted,
+[data-theme] .otime,
+[data-theme] .legend-pct,
+[data-theme] .kpi-sub,
+[data-theme] .li-desc,
+[data-theme] .chart-foot {
+  color: var(--ql-text-secondary) !important;
+}
+
+/* 6. 高亮强调金额与关键标签（统一为主强调色） */
+[data-theme] .panel-total b,
+[data-theme] .amount,
+[data-theme] .money,
+[data-theme] .hot,
+[data-theme] .op:not(.disabled):not(.save),
+[data-theme] .cb-surplus strong,
+[data-theme] .fb-total strong,
+[data-theme] .mini-add,
+[data-theme] .mini-up {
+  color: var(--ql-color-primary) !important;
+}
+
+/* 7. 柱状图、条形图与指示条 */
+[data-theme] .li-bar span:not(.out),
+[data-theme] .sw-gross,
+[data-theme] .bar.gross {
+  background-color: var(--ql-color-primary) !important;
+}
+
+/* 8. 浅色成功 / 收益徽章（统一为对应主题的 light 色） */
+[data-theme] .trend.good,
+[data-theme] .path-bar {
+  background-color: var(--ql-color-primary-light) !important;
+  color: var(--ql-color-primary) !important;
+}
+
+/* 9. 灰显底色条与辅助横幅 */
+[data-theme] .ingot-row,
+[data-theme] .gmv-row {
+  background-color: var(--ql-border-light) !important;
+  border-color: var(--ql-border-default) !important;
+}
+
+/* 滚动条美化 (符合 impeccable 规范) */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.3);
+  border-radius: 999px;
+  transition: background 0.15s;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.55);
+}

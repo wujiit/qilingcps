@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>启灵CPS · 系统安装向导</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 40px 20px;
+    }
+    .container {
+      width: 100%;
+      max-width: 720px;
+      background: var(--card-bg);
+      border-radius: 16px;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.01);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+    .header {
+      background: linear-gradient(135deg, #4f46e5 0%, #3730a3 100%);
+      color: white;
+      padding: 32px 36px;
+      text-align: center;
+    }
+    .header h1 { font-size: 24px; font-weight: 700; margin-bottom: 8px; letter-spacing: -0.02em; }
+    .header p { font-size: 14px; opacity: 0.9; }
+
+    /* 步骤条 */
+    .steps-bar {
+      display: flex;
+      border-bottom: 1px solid var(--border);
+      background: #fafafa;
+    }
+    .step-item {
+      flex: 1;
+      padding: 14px 12px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      border-bottom: 2px solid transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .step-item.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+      background: white;
+    }
+    .step-item.done {
+      color: var(--success);
+    }
+    .step-badge {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #e2e8f0;
+      color: #64748b;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+    }
+    .step-item.active .step-badge { background: var(--primary); color: white; }
+    .step-item.done .step-badge { background: var(--success); color: white; }
+
+    /* 内容区 */
+    .content-box {
+      padding: 36px;
+    }
+    .step-panel { display: none; }
+    .step-panel.active { display: block; }
+
+    h2 { font-size: 18px; font-weight: 600; margin-bottom: 20px; color: var(--text-main); }
+
+    /* 表格 */
+    .check-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 24px;
+    }
+    .check-table th, .check-table td {
+      padding: 12px 14px;
+      text-align: left;
+      font-size: 13px;
+      border-bottom: 1px solid var(--border);
+    }
+    .check-table th { background: #f8fafc; color: var(--text-muted); font-weight: 600; }
+    .badge-ok { color: var(--success); font-weight: 600; }
+    .badge-fail { color: var(--danger); font-weight: 600; }
+    .fix-tip {
+      margin-top: 4px;
+      font-size: 12px;
+      color: #b91c1c;
+      background: #fef2f2;
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-family: monospace;
+    }
+
+    /* 表单组件 */
+    .form-group {
+      margin-bottom: 20px;
+    }
+    .form-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-main);
+      margin-bottom: 6px;
+    }
+    .form-hint {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+    .form-input, .form-select {
+      width: 100%;
+      padding: 10px 14px;
+      font-size: 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .form-input:focus, .form-select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    /* 按钮 */
+    .btn-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 32px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+    }
+    .btn {
+      padding: 10px 22px;
+      font-size: 14px;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+      border: none;
+      transition: all 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-secondary {
+      background: #f1f5f9;
+      color: #334155;
+    }
+    .btn-secondary:hover { background: #e2e8f0; }
+
+    /* 提示条 */
+    .alert {
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      margin-bottom: 20px;
+    }
+    .alert-info { background: #eff6ff; color: #1e40af; border: 1px solid #dbeafe; }
+    .alert-success { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
+    .alert-danger { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+
+    /* 进度条 */
+    .progress-bar-container {
+      width: 100%;
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 20px 0;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #4f46e5, #10b981);
+      transition: width 0.3s ease;
+    }
+    .install-logs {
+      background: #0f172a;
+      color: #38bdf8;
+      font-family: monospace;
+      font-size: 12px;
+      padding: 16px;
+      border-radius: 8px;
+      height: 180px;
+      overflow-y: auto;
+      line-height: 1.6;
+    }
+    .footer {
+      text-align: center;
+      margin-top: 24px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <h1>启灵CPS · 私有化一键安装向导</h1>
+    <p>多租户多站点全域流量变现 SaaS · 自建独立服务器部署</p>
+  </div>
+
+  <div class="steps-bar">
+    <div class="step-item active" id="step-tab-1">
+      <span class="step-badge">1</span> 环境自检
+    </div>
+    <div class="step-item" id="step-tab-2">
+      <span class="step-badge">2</span> 数据库配置
+    </div>
+    <div class="step-item" id="step-tab-3">
+      <span class="step-badge">3</span> 管理员配置
+    </div>
+    <div class="step-item" id="step-tab-4">
+      <span class="step-badge">4</span> 安装执行
+    </div>
+  </div>
+
+  <div class="content-box">
+    <!-- Step 1: 环境与目录权限自检 -->
+    <div class="step-panel active" id="panel-1">
+      <h2>步骤 1/4：运行环境与目录权限检测</h2>
+      <div class="alert alert-info">
+        系统将在写入配置文件和执行数据库建表前，对当前服务器的 Node.js 运行时及目录读写权限进行自动化诊断。
+      </div>
+
+      <table class="check-table">
+        <thead>
+          <tr>
+            <th>检测项目</th>
+            <th>要求</th>
+            <th>当前状态</th>
+            <th>结果</th>
+          </tr>
+        </thead>
+        <tbody id="env-check-tbody">
+          <tr><td colspan="4" style="text-align:center; padding: 24px; color: #94a3b8;">正在检测服务器环境...</td></tr>
+        </tbody>
+      </table>
+
+      <div class="btn-row">
+        <button class="btn btn-secondary" onclick="loadEnvCheck()">🔄 重新检测</button>
+        <button class="btn btn-primary" id="btn-step1-next" disabled onclick="goToStep(2)">下一步：配置数据库 ➔</button>
+      </div>
+    </div>
+
+    <!-- Step 2: 数据库配置 -->
+    <div class="step-panel" id="panel-2">
+      <h2>步骤 2/4：PostgreSQL 数据库配置</h2>
+      <div class="alert alert-info">
+        请输入你服务器上的 PostgreSQL 连接信息。如果填写的数据库尚不存在，安装程序会自动尝试为你创建。
+      </div>
+
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="form-label">数据库主机 (Host)</label>
+          <input type="text" id="db-host" class="form-input" value="127.0.0.1" placeholder="127.0.0.1">
+          <div class="form-hint">本机部署通常填写 127.0.0.1 或 localhost</div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">端口 (Port)</label>
+          <input type="number" id="db-port" class="form-input" value="5432" placeholder="5432">
+          <div class="form-hint">PostgreSQL 默认端口为 5432</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="form-label">数据库名称 (Database)</label>
+          <input type="text" id="db-name" class="form-input" value="fyt360" placeholder="fyt360">
+          <div class="form-hint">建议填写 fyt360（不存在时将自动建库）</div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">用户名 (Username)</label>
+          <input type="text" id="db-user" class="form-input" value="postgres" placeholder="postgres">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">数据库密码 (Password)</label>
+        <input type="password" id="db-pass" class="form-input" placeholder="请输入数据库密码">
+      </div>
+
+      <div id="db-test-alert" style="display: none;"></div>
+
+      <div class="btn-row">
+        <button class="btn btn-secondary" onclick="goToStep(1)">⬅ 上一步</button>
+        <div style="display: flex; gap: 10px;">
+          <button class="btn btn-secondary" id="btn-test-db" onclick="testDbConnection()">🔌 测试连接</button>
+          <button class="btn btn-primary" id="btn-step2-next" onclick="validateStep2()">下一步：设置账号 ➔</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 3: 管理员配置 -->
+    <div class="step-panel" id="panel-3">
+      <h2>步骤 3/4：超级管理员账号与系统配置</h2>
+
+      <div class="form-group">
+        <label class="form-label">超级管理员用户名</label>
+        <input type="text" id="admin-user" class="form-input" value="admin" placeholder="admin">
+      </div>
+
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="form-label">管理员登录密码</label>
+          <input type="password" id="admin-pass" class="form-input" placeholder="设置后台登录密码 (至少 6 位)">
+        </div>
+        <div class="form-group">
+          <label class="form-label">确认密码</label>
+          <input type="password" id="admin-pass-confirm" class="form-input" placeholder="再次输入密码">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">通用大模型 API Key（可选，用于 AI 智能装修）</label>
+        <input type="text" id="llm-key" class="form-input" placeholder="如 sk-xxxxxxxx (支持 DeepSeek / 通义千问 / Kimi，可后续在后台或 .env 配置)">
+        <div class="form-hint">素材图片将直接由本机服务器 uploads/ 目录及 Nginx 极速加速；大模型若暂不使用可留空。</div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-secondary" onclick="goToStep(2)">⬅ 上一步</button>
+        <button class="btn btn-primary" onclick="startInstall()">🚀 开始一键安装 ➔</button>
+      </div>
+    </div>
+
+    <!-- Step 4: 安装执行与实时进度 -->
+    <div class="step-panel" id="panel-4">
+      <h2 id="install-title">步骤 4/4：正在自动化安装系统...</h2>
+
+      <div class="progress-bar-container">
+        <div class="progress-bar-fill" id="progress-fill"></div>
+      </div>
+
+      <div id="progress-text" style="font-size: 14px; font-weight: 600; margin-bottom: 12px; color: var(--primary);">
+        准备就绪...
+      </div>
+
+      <div class="install-logs" id="install-logs">
+        [system] 初始化安装向导引擎...<br>
+      </div>
+
+      <div id="install-success-box" style="display: none; margin-top: 24px;">
+        <div class="alert alert-success">
+          <h3 style="font-size: 16px; margin-bottom: 6px;">🎉 恭喜！启灵CPS 系统已成功安装完成！</h3>
+          <p style="font-size: 13px;">数据库 46 个表迁移与初始品牌分类数据已成功灌入，安装锁已生成。</p>
+        </div>
+
+        <div style="display: flex; gap: 12px; margin-top: 20px;">
+          <a href="/admin/" class="btn btn-primary" style="flex: 1; justify-content: center;">💻 进入管理后台</a>
+          <a href="/h5/" class="btn btn-secondary" style="flex: 1; justify-content: center;">📱 查看移动端 H5</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="footer">
+  启灵CPS 开源多租户 SaaS 系统 · 私有化自建独立发行版
+</div>
+
+<script>
+  let dbCheckPassed = false;
+
+  // 页面加载自动发起环境检测
+  window.addEventListener('DOMContentLoaded', () => {
+    loadEnvCheck();
+  });
+
+  async function loadEnvCheck() {
+    const tbody = document.getElementById('env-check-tbody');
+    const nextBtn = document.getElementById('btn-step1-next');
+    tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; padding: 24px; color: #94a3b8;">正在检测服务器环境...</td></tr>';
+    nextBtn.disabled = true;
+
+    try {
+      const res = await fetch('/api/install/check-env');
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error || '检测失败');
+
+      const items = data.data.items;
+      tbody.innerHTML = items.map(item => `
+        <tr>
+          <td><strong>${item.name}</strong></td>
+          <td>${item.required}</td>
+          <td>${item.current}</td>
+          <td>
+            ${item.passed
+              ? '<span class="badge-ok">✅ 通过</span>'
+              : `<span class="badge-fail">❌ 不满足</span>
+                 ${item.fixCommand ? `<div class="fix-tip">${item.fixCommand}</div>` : ''}`
+            }
+          </td>
+        </tr>
+      `).join('');
+
+      nextBtn.disabled = !data.data.allPassed;
+    } catch (e) {
+      tbody.innerHTML = `<tr><td colspan="4" style="color:red; padding: 16px;">检测失败：${e.message}</td></tr>`;
+    }
+  }
+
+  function goToStep(step) {
+    document.querySelectorAll('.step-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.step-item').forEach(s => s.classList.remove('active'));
+
+    document.getElementById(`panel-${step}`).classList.add('active');
+    for (let i = 1; i <= 4; i++) {
+      const tab = document.getElementById(`step-tab-${i}`);
+      if (i < step) {
+        tab.classList.add('done');
+      } else if (i === step) {
+        tab.classList.add('active');
+        tab.classList.remove('done');
+      } else {
+        tab.classList.remove('done', 'active');
+      }
+    }
+  }
+
+  async function testDbConnection() {
+    const host = document.getElementById('db-host').value.trim();
+    const port = document.getElementById('db-port').value.trim();
+    const database = document.getElementById('db-name').value.trim();
+    const user = document.getElementById('db-user').value.trim();
+    const password = document.getElementById('db-pass').value;
+
+    const alertBox = document.getElementById('db-test-alert');
+    const btn = document.getElementById('btn-test-db');
+    btn.disabled = true;
+    btn.innerText = '正在测试...';
+    alertBox.style.display = 'none';
+
+    try {
+      const res = await fetch('/api/install/test-db', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ host, port, database, user, password })
+      });
+      const data = await res.json();
+      alertBox.style.display = 'block';
+
+      if (data.ok) {
+        dbCheckPassed = true;
+        alertBox.className = 'alert alert-success';
+        alertBox.innerHTML = `✅ 数据库连接成功！版本：${data.version || 'PostgreSQL'}。${data.autoCreated ? '（已自动为你创建该数据库）' : ''}`;
+      } else {
+        dbCheckPassed = false;
+        alertBox.className = 'alert alert-danger';
+        alertBox.innerHTML = `❌ 连接失败：${data.error}<br><small style="margin-top:4px; display:block;">排查建议：${data.hint || ''}</small>`;
+      }
+    } catch (e) {
+      alertBox.style.display = 'block';
+      alertBox.className = 'alert alert-danger';
+      alertBox.innerText = `网络异常：${e.message}`;
+    } finally {
+      btn.disabled = false;
+      btn.innerText = '🔌 测试连接';
+    }
+  }
+
+  async function validateStep2() {
+    if (!dbCheckPassed) {
+      await testDbConnection();
+    }
+    if (dbCheckPassed) {
+      goToStep(3);
+    }
+  }
+
+  async function startInstall() {
+    const adminUser = document.getElementById('admin-user').value.trim();
+    const adminPass = document.getElementById('admin-pass').value;
+    const adminPassConfirm = document.getElementById('admin-pass-confirm').value;
+
+    if (!adminUser) return alert('请填写管理员用户名');
+    if (!adminPass || adminPass.length < 6) return alert('管理员密码长度不能少于 6 位');
+    if (adminPass !== adminPassConfirm) return alert('两次输入的密码不一致，请重新输入');
+
+    goToStep(4);
+
+    const payload = {
+      db: {
+        host: document.getElementById('db-host').value.trim(),
+        port: Number(document.getElementById('db-port').value),
+        database: document.getElementById('db-name').value.trim(),
+        user: document.getElementById('db-user').value.trim(),
+        password: document.getElementById('db-pass').value,
+      },
+      admin: {
+        username: adminUser,
+        password: adminPass,
+      },
+      storage: {
+        type: 'local',
+      },
+      llm: {
+        apiKey: document.getElementById('llm-key').value.trim(),
+      }
+    };
+
+    const logs = document.getElementById('install-logs');
+    const fill = document.getElementById('progress-fill');
+    const text = document.getElementById('progress-text');
+    const appendLog = (msg) => {
+      logs.innerHTML += `[${new Date().toLocaleTimeString()}] ${msg}<br>`;
+      logs.scrollTop = logs.scrollHeight;
+    };
+
+    appendLog('正在发起一键安装请求...');
+
+    try {
+      const response = await fetch('/api/install/execute', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'text/event-stream'
+        },
+        body: JSON.stringify(payload)
+      });
+
+      if (!response.ok) {
+        let errMsg = '安装请求失败';
+        try {
+          const errJson = await response.json();
+          errMsg = errJson.error || errMsg;
+        } catch {}
+        throw new Error(errMsg);
+      }
+
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder('utf-8');
+      let buffer = '';
+      let isCompleted = false;
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+
+        const lines = buffer.split('\n\n');
+        buffer = lines.pop();
+
+        for (const line of lines) {
+          if (line.startsWith('data: ')) {
+            const raw = line.slice(6).trim();
+            if (!raw) continue;
+            let msg;
+            try {
+              msg = JSON.parse(raw);
+            } catch (parseErr) {
+              continue;
+            }
+
+            if (msg.event === 'progress') {
+              const percent = Math.round((msg.step / msg.total) * 100);
+              fill.style.width = `${percent}%`;
+              text.innerText = `[${msg.step}/${msg.total}] ${msg.message}`;
+              appendLog(msg.message);
+            } else if (msg.event === 'complete') {
+              isCompleted = true;
+              fill.style.width = '100%';
+              text.innerText = '安装完成！';
+              appendLog('🎉 全部任务执行成功，配置文件与安装锁已落盘！');
+              document.getElementById('install-title').innerText = '安装成功！';
+              document.getElementById('install-success-box').style.display = 'block';
+            } else if (msg.event === 'error') {
+              throw new Error(msg.error || '安装执行失败');
+            }
+          }
+        }
+      }
+
+      if (!isCompleted) {
+        throw new Error('安装连接意外中断，请检查服务器 PM2 错误日志');
+      }
+    } catch (e) {
+      appendLog(`❌ 发生错误：${e.message}`);
+      text.innerText = `安装失败：${e.message}`;
+      text.style.color = '#ef4444';
+      fill.style.background = '#ef4444';
+    }
+  }
+</script>
+
+</body>
+</html>

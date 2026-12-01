@@ -1,0 +1,19 @@
+QilingCPS (启灵CPS)
+Copyright 2026 QilingCPS Contributors
+
+This product includes software derived from and modified based on:
+  fyt360 (https://github.com/516600864/fyt360)
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at:
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Summary of notable modifications from the upstream project:
+- Added standalone self-hosted server deployment support (Nginx configuration
+  template deploy/nginx/qilingcps.conf, PM2 process config, Docker Compose,
+  and web installation wizard adaptations).
+- Added multi-driver storage support (local disk, Aliyun OSS, Tencent COS) and
+  corresponding admin panel adjustments.
+- Added repository directory structure and multi-client development guide.
