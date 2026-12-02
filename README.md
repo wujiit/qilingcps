@@ -1,4 +1,4 @@
-             # qilingcps (启灵CPS) · 多租户全域流量变现 SaaS（私有化独立运行版）
+# qilingcps (启灵CPS) · 多租户全域流量变现 SaaS（私有化独立运行版）
 
 <p align="center">
   <img src="apps/portal/assets/logo.png" alt="启灵CPS Logo" width="120" height="120" onerror="this.style.display='none'"/>
@@ -7,6 +7,8 @@
 <p align="center">
   <strong>现代化 · 高并发 · 多站点物理隔离 · 私有化自建 · 独立运行</strong>
 </p>
+
+> **🔗 项目来源**：本项目源自开源项目 [FYT360（飞鱼360）](https://github.com/516600864/fyt360)，并在其基础上进行私有化独立运行改造与功能增强。感谢上游项目的开源贡献。
 
 <p align="center">
   <a href="#-系统架构与核心特性">架构概述</a> •
@@ -28,6 +30,8 @@
 **启灵CPS** 是一套面向全域流量商业化变现的企业级开源/私有化 SaaS 系统。系统彻底摆脱了传统第三方低代码和云托管平台的束缚，基于 **Node.js (TypeScript) + PostgreSQL + Vue3 (Element Plus) + uni-app (H5 / 微信小程序) + Nginx + PM2** 构建。
 
 支持在一台普通云服务器或物理集群上完成全栈自建部署，用户、订单、积分、对账数据全流程私有化沉淀，具备极高的并发性能、极低的主机资源消耗与强大的扩展能力。
+
+> **关于项目来源**：启灵CPS（`qilingcps`）源自开源项目 [FYT360](https://github.com/516600864/fyt360)（仓库内 npm 包名仍为 `fyt360`、数据库名沿用 `fyt360`）。本项目在其基础上做了私有化独立运行、多租户物理隔离、5 套视觉主题、AI 装修与 BYOS 对象存储等能力增强，属于该上游项目的衍生定制版本。
 
 ---
 
@@ -331,7 +335,7 @@ docker compose up -d --build
 进入 **【管理后台】->【系统设置】->【对象存储中心】**：
 
 ### 1. 本地磁盘存储（默认）
-- **特点**: 零第三方费用，图片保存在 `/data/wwwroot/tao/uploads/`，由 Nginx 的 `location /uploads/` 静态直出，性能极高。
+- **特点**: 零第三方费用，图片保存在 `/data/wwwroot/qilingcps/uploads/`，由 Nginx 的 `location /uploads/` 静态直出，性能极高。
 - **推荐场景**: 个人起步、中小规模自营团队、测试开发。
 
 ### 2. 阿里云 OSS 模式
@@ -571,5 +575,6 @@ Remove-Item $stage -Recurse -Force
 
 ## 📄 开源许可与声明
 
-启灵CPS 遵循商业友好许可协议发布。
- 
+启灵CPS 遵循商业友好许可协议发布。用户可在遵守中华人民共和国法律法规的前提下进行商业化运营与二次开发。严禁用于任何非法欺诈、传销或违反各平台开放政策的业务场景。
+
+> 本项目源自 [FYT360](https://github.com/516600864/fyt360)，在遵循上游开源许可的基础上进行二次开发与功能增强。使用或分发本项目时，请同时遵守上游项目的许可协议与声明。
